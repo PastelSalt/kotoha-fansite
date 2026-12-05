@@ -12,7 +12,7 @@ import { fileURLToPath } from 'node:url';
 
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const src = (p) => path.join(root, 'assets', p);
-const out = (p) => path.join(root, 'public', 'assets', p);
+const out = (p) => path.join(root, 'client', 'public', 'assets', p);
 const force = process.argv.includes('--force');
 
 const exists = (p) => access(p).then(() => true, () => false);
@@ -95,9 +95,9 @@ async function vectors() {
   await emit(out('svg/clover-fill.svg'), (f) => writeFile(f, cloverSvg({ fill: '#ffffff' })));
   await emit(out('svg/clover-outline.svg'), (f) => writeFile(f, cloverSvg({ fill: 'none' })));
   await emit(out('svg/divider.svg'), (f) => writeFile(f, DIVIDER_SVG));
-  await emit(path.join(root, 'public', 'favicon.svg'), (f) => writeFile(f, FAVICON_SVG));
-  await emit(path.join(root, 'public', 'favicon-32.png'), (f) => sharp(Buffer.from(FAVICON_SVG)).resize(32, 32).png().toFile(f));
-  await emit(path.join(root, 'public', 'apple-touch-icon.png'), (f) =>
+  await emit(path.join(root, 'client', 'public', 'favicon.svg'), (f) => writeFile(f, FAVICON_SVG));
+  await emit(path.join(root, 'client', 'public', 'favicon-32.png'), (f) => sharp(Buffer.from(FAVICON_SVG)).resize(32, 32).png().toFile(f));
+  await emit(path.join(root, 'client', 'public', 'apple-touch-icon.png'), (f) =>
     sharp(Buffer.from(FAVICON_SVG)).resize(160, 160).extend({ top: 10, bottom: 10, left: 10, right: 10, background: '#fe9fb9' })
       .flatten({ background: '#fe9fb9' }).png().toFile(f));
 }

@@ -7,7 +7,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { openPool } from './_db.js';
 import { signParams, getResource } from '../lib/cloudinary.js';
-import { CREDITS } from '../public/js/public/data.js';
+import { CREDITS } from '../client/src/public/data.js';
 
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const FOLDER = (process.env.CLOUDINARY_FOLDER || 'kotoha-fansite/gallery').replace(/\/+$/, '');

@@ -1,5 +1,6 @@
-# Only public/, api/, lib/, package*.json and vercel.json are needed at runtime.
-# Patterns start with "/" so they match the project root only — an unanchored "assets" would also drop public/assets.
+# Only dist/, api/, server/, lib/, package*.json and vercel.json are needed at runtime.
+# Patterns start with "/" so they match the project root only — an unanchored "assets" would also drop dist/assets.
+/client
 /references
 /docs
 /assets

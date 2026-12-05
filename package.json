@@ -1,37 +1,39 @@
 {
   "name": "kotoha-fansite",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "private": true,
-  "description": "Kotoha Fan Site — an unofficial, non-profit, bilingual (JA/EN) fan site for Kotoha (ことは). By Moeko Works.",
-  "license": "MIT",
-  "author": "Moeko Works (https://moekoworks.vercel.app)",
-  "homepage": "https://kotoha-fansite.vercel.app",
-  "repository": {
-    "type": "git",
-    "url": "git+https://github.com/PastelSalt/kotoha-fansite.git"
-  },
-  "bugs": {
-    "url": "https://github.com/PastelSalt/kotoha-fansite/issues"
-  },
   "type": "module",
   "engines": {
     "node": ">=22"
   },
   "scripts": {
-    "dev": "npx vercel dev",
-    "db:migrate": "node --env-file=.env.local scripts/migrate.js",
-    "db:status": "node --env-file=.env.local scripts/migrate.js --status",
-    "db:seed": "node --env-file=.env.local scripts/run-sql.js db/seed.sql",
-    "admin:bootstrap": "node --env-file=.env.local scripts/admin-bootstrap.js",
-    "images:optimize": "node scripts/optimize-images.js",
-    "prelaunch:reset": "node --env-file=.env.local scripts/prelaunch-reset.js",
-    "gallery:seed": "node --env-file=.env.local scripts/seed-gallery.js"
+    "dev": "concurrently -k -n api,web \"node server/index.js\" \"vite\"",
+    "dev:api": "node server/index.js",
+    "dev:web": "vite",
+    "build": "vite build",
+    "start": "node server/index.js",
+    "preview": "vite build && node server/index.js",
+    "db:migrate": "node scripts/migrate.js",
+    "db:seed": "node scripts/seed-gallery.js",
+    "db:verify": "node scripts/db-verify-migration.js",
+    "db:reset": "node scripts/prelaunch-reset.js",
+    "admin:bootstrap": "node scripts/admin-bootstrap.js",
+    "optimize-images": "node scripts/optimize-images.js"
   },
   "dependencies": {
     "@neondatabase/serverless": "^1.1.0",
-    "@node-rs/argon2": "^2.2.1"
+    "@node-rs/argon2": "^2.2.1",
+    "canvas-confetti": "^1.9.3",
+    "express": "^4.21.2",
+    "gsap": "^3.12.7",
+    "lucide-react": "^0.475.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
   },
   "devDependencies": {
-    "sharp": "^0.35.4"
+    "@vitejs/plugin-react": "^4.3.4",
+    "concurrently": "^9.1.2",
+    "sharp": "^0.35.4",
+    "vite": "^6.1.0"
   }
 }
