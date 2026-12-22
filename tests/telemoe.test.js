@@ -87,13 +87,17 @@ test('only a signed-in admin reads the statistics', async () => {
   assert.equal((await stats('__Host-kf_session=good-token')).status, 403);
 });
 
-test('sign-in records older than 30 days are cleared, newer ones kept', async () => {
+test('sign-in records and old raw visits past their time are cleared, newer ones kept', async () => {
   const { pruneAdminRecords } = await import('../lib/housekeeping.js');
   const [user] = await run(`select id from admin_users where username = 'tester'`);
   await run(`insert into admin_sessions (admin_user_id, token_hash, expires_at) values ($1, 'old', now() - interval '31 days')`, [user.id]);
   await run(`insert into login_attempts (username_attempted, ip_hash, succeeded, attempted_at)
     values ('a', 'h', false, now() - interval '31 days'), ('b', 'h', false, now())`);
+  await run(`insert into analytics_events (occurred_at, event_type, visit_id, visitor_hash, target)
+    values (now() - interval '91 days', 'page_view', 'visit-old', 'h', 'old'),
+           (now(), 'page_view', 'visit-new', 'h', 'new')`);
   await pruneAdminRecords();
+  assert.deepEqual((await run('select target from analytics_events')).map((r) => r.target), ['new']);
   const sessions = await run('select token_hash from admin_sessions');
   assert.equal(sessions.length, 1);
   assert.notEqual(sessions[0].token_hash, 'old');
