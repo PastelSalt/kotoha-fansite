@@ -82,22 +82,22 @@ It's made by a fan, for fans: no ads, no tracking cookies, no money involved, an
 | --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | Front end | **No build step**: semantic HTML, modern CSS (cascade layers, `@property`, scroll-driven animations, View Transitions) and native ES modules                  |
 | Motion    | [GSAP](https://gsap.com) (arrival choreography, SplitText), [canvas-confetti](https://github.com/catdad/canvas-confetti), [Lucide](https://lucide.dev) icons |
-| Back end  | Four grouped [Vercel Functions](https://vercel.com/docs/functions) on Node.js: `public`, `auth`, `admin`, `track`                                            |
+| Back end  | Grouped [Vercel Functions](https://vercel.com/docs/functions) on Node.js: `public`, `auth`, `admin`, `t`                  |
 | Database  | [Neon](https://neon.tech) Postgres over the HTTP driver (with retries), plain SQL migrations                                                                  |
 | Media     | [Cloudinary](https://cloudinary.com) for fan art; privacy-enhanced YouTube embeds                                                                            |
 | Auth      | Argon2id password hashing, `__Host-` session cookies, leaked-password checks, login lockouts                                                                 |
-| Analytics | First-party and cookieless: a daily-salted visitor hash, IPs never stored, 90-day raw events with daily totals                                               |
+| Analytics | [TeleMoe](https://github.com/PastelSalt/telemoe): first-party and cookieless, IPs never stored                                |
 | Hosting   | [Vercel](https://vercel.com) (region `sin1`) with a strict Content Security Policy, Subresource Integrity and HSTS                                           |
 
 ```mermaid
 flowchart LR
   visitor([Visitor]) -->|static pages| cdn[Vercel CDN]
   visitor -->|content| public["/api/public"]
-  visitor -->|visit counts| track["/api/track"]
+  visitor -->|visit counts| stats["/api/t"]
   admin([Admin]) -->|password + session| auth["/api/auth"]
   admin --> adminapi["/api/admin"]
   public --> db[(Neon Postgres)]
-  track --> db
+  stats --> db
   auth --> db
   adminapi --> db
   adminapi -->|signed uploads| cloudinary[Cloudinary]

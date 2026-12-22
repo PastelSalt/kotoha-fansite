@@ -1,4 +1,4 @@
-// What the older tracker counts, as TeleMoe events (names and properties: telemoe.catalogue.json).
+// What the page reports, as TeleMoe events (names and properties: telemoe.catalogue.json).
 const id = (d) => String(d.id ?? d.tg ?? '');
 
 const EVENTS = {
@@ -12,5 +12,5 @@ const EVENTS = {
   section_dwell: (d) => ['section_time', { section: d.s }, { ms: d.ms }],
 };
 
-/** [name, props, extra] for TeleMoe's track(), or null. Page views go through view() instead. */
+/** [name, props, extra] for TeleMoe's track(), or null. Page views use view() instead. */
 export const forTeleMoe = (type, data) => EVENTS[type]?.(data) ?? null;

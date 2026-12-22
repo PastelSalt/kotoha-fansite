@@ -15,19 +15,18 @@ Include what you found, how to reproduce it, and what it could affect. You'll ge
 ## Scope
 
 In scope: the site at <https://kotoha-fansite.vercel.app> and this repository — the public API (`/api/public`), the
-analytics endpoint (`/api/track`), and the admin panel (`/admin`, `/login`, `/api/auth`, `/api/admin`).
+statistics endpoint (`/api/t`), and the admin panel (`/admin`, `/login`, `/api/auth`, `/api/admin`).
 
 Out of scope: denial-of-service and volume testing, social engineering, and the third-party services the site uses
 (Vercel, Neon, Cloudinary, YouTube), which have their own programs.
 
 ## How the site protects people
 
-- No accounts and no cookies for visitors; visitor counting uses a salted hash that changes every day, and IP addresses
-  are never stored.
-- Visit statistics are also being moved to [TeleMoe](https://github.com/PastelSalt/telemoe), which runs inside this
-  site and writes to the same database. It records the page, referring site, campaign tags, device, browser, system,
-  language, country, a random code per browser tab, time on the page and the site's own events. Individual events are
-  kept 90 days and daily totals 5 years.
+- No accounts and no cookies for visitors, and IP addresses are never stored.
+- Visit statistics come from [TeleMoe](https://github.com/PastelSalt/telemoe), which runs inside this site and writes
+  to the site's own database. It records the page, referring site, campaign tags, device, browser, system, language,
+  country, a random code per browser tab, time on the page and the site's own events. Visitors are counted by a hash
+  that changes every day. Individual events are kept 90 days and daily totals 5 years.
 - Admin passwords are hashed with Argon2id and checked against known leaks; repeated failed sign-ins lock the account
   for 15 minutes; sessions use `__Host-` cookies (`HttpOnly`, `Secure`, `SameSite=Strict`).
 - A strict Content Security Policy with Subresource Integrity on every CDN script, and HSTS (see `vercel.json`).

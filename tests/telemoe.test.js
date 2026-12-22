@@ -1,4 +1,4 @@
-// TeleMoe runs beside the older tracker. In-memory Postgres; nothing real is touched.  npm test
+// Visit statistics and admin clean-up. In-memory Postgres; nothing real is touched.  npm test
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { readdir, readFile } from 'node:fs/promises';
@@ -36,7 +36,7 @@ function beacon(events, headers = {}) {
   }));
 }
 
-test('every event the old tracker sends is accepted, with its value and time', async () => {
+test('every event the page reports is accepted, with its value and time', async () => {
   const old = [
     ['language_switch', { l: 'ja' }, { to: 'ja' }, null],
     ['video_play', { id: 3, tg: 'abcDEF123_-' }, { video: '3' }, null],
@@ -87,7 +87,15 @@ test('only a signed-in admin reads the statistics', async () => {
   assert.equal((await stats('__Host-kf_session=good-token')).status, 403);
 });
 
-test('the older tracker’s tables are left alone', async () => {
-  const [{ n }] = await run(`select (select count(*) from analytics_events) + (select count(*) from analytics_daily) as n`);
-  assert.equal(Number(n), 0);
+test('sign-in records older than 30 days are cleared, newer ones kept', async () => {
+  const { pruneAdminRecords } = await import('../lib/housekeeping.js');
+  const [user] = await run(`select id from admin_users where username = 'tester'`);
+  await run(`insert into admin_sessions (admin_user_id, token_hash, expires_at) values ($1, 'old', now() - interval '31 days')`, [user.id]);
+  await run(`insert into login_attempts (username_attempted, ip_hash, succeeded, attempted_at)
+    values ('a', 'h', false, now() - interval '31 days'), ('b', 'h', false, now())`);
+  await pruneAdminRecords();
+  const sessions = await run('select token_hash from admin_sessions');
+  assert.equal(sessions.length, 1);
+  assert.notEqual(sessions[0].token_hash, 'old');
+  assert.deepEqual((await run('select username_attempted from login_attempts')).map((r) => r.username_attempted), ['b']);
 });

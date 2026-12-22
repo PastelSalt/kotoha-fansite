@@ -11,7 +11,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const publicDir = path.join(root, 'public');
 const port = Number(process.env.PORT || 3000);
-const GROUPS = new Set(['public', 'auth', 'admin', 'track', 't']);
+const GROUPS = new Set(['public', 'auth', 'admin', 't']);
 
 const TYPES = {
   '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8',

@@ -5,7 +5,6 @@ import {
   el, icon, clover, sticker, stateBox, refreshIcons, toast, openDialog, confirmAction, formatDateTime, copyText, pageHead, skeletonRows,
 } from './ui.js';
 import { passwordForm } from './password.js';
-import { renderAnalytics } from './analytics.js';
 
 // ---------------------------------------------------------------- dashboard
 const CONTENT_TILES = [
@@ -15,7 +14,6 @@ const todayLong = () => new Intl.DateTimeFormat(currentLang() === 'ja' ? 'ja-JP'
 
 export async function renderDashboard(view, { user }) {
   const s = await api('admin/summary');
-  const analytics = el('div', { id: 'analytics' });
   const tile = (name, iconName) => {
     const pub = Number(s[`${name}_published`]) || 0;
     const draft = Number(s[`${name}_draft`]) || 0;
@@ -43,11 +41,9 @@ export async function renderDashboard(view, { user }) {
     ]),
     el('div', { class: 'block-head' }, [el('h2', {}, [sticker(t('dashboard.contentTitle'), { small: true })])]),
     el('div', { class: 'tiles' }, CONTENT_TILES.map(([n, i]) => tile(n, i))),
-    analytics,
-    el('div', { class: 'block-head' }, [el('h2', {}, [sticker('TeleMoe', { small: true })])]),
+    el('div', { class: 'block-head' }, [el('h2', {}, [sticker(t('analytics.title'), { small: true })])]),
     el('section', { class: 'panel' }, [el('telemoe-dashboard', { endpoint: '/api/t', lang: currentLang() })]),
   );
-  renderAnalytics(analytics);
   import('/api/t?dashboard').catch((err) => console.error('TeleMoe statistics could not load:', err));
 }
 

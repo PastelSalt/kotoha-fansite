@@ -1,7 +1,7 @@
 // Pre-launch reset (plan A13) — run ONCE, right before launch. Dev and prod share one database and one
 // Cloudinary folder, so this wipes everything created while testing and starts clean:
 //   1. deletes every file in the gallery folder on Cloudinary (test uploads)
-//   2. empties all content, archive, activity, analytics, session and account tables (one transaction)
+//   2. empties all content, archive, activity, session and account tables (one transaction)
 //   3. re-applies db/seed.sql and re-creates the Owner from ADMIN_BOOTSTRAP_USERNAME / _PASSWORD
 // Afterwards: run the gallery seed again, then the Owner signs in and changes the password.
 //
@@ -17,7 +17,7 @@ const confirmed = args.has('--yes-reset-everything');
 const skipCloudinary = args.has('--skip-cloudinary');
 
 const TABLES = ['videos', 'news', 'achievements', 'discography_items', 'gallery_images', 'archived_content',
-  'activity_log', 'analytics_events', 'analytics_daily', 'admin_sessions', 'login_attempts', 'admin_users'];
+  'activity_log', 'admin_sessions', 'login_attempts', 'admin_users'];
 
 const username = (process.env.ADMIN_BOOTSTRAP_USERNAME || '').trim().toLowerCase();
 const password = process.env.ADMIN_BOOTSTRAP_PASSWORD || '';
