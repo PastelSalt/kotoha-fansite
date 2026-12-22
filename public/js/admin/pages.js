@@ -44,8 +44,11 @@ export async function renderDashboard(view, { user }) {
     el('div', { class: 'block-head' }, [el('h2', {}, [sticker(t('dashboard.contentTitle'), { small: true })])]),
     el('div', { class: 'tiles' }, CONTENT_TILES.map(([n, i]) => tile(n, i))),
     analytics,
+    el('div', { class: 'block-head' }, [el('h2', {}, [sticker('TeleMoe', { small: true })])]),
+    el('section', { class: 'panel' }, [el('telemoe-dashboard', { endpoint: '/api/t', lang: currentLang() })]),
   );
   renderAnalytics(analytics);
+  import('/api/t?dashboard').catch((err) => console.error('TeleMoe statistics could not load:', err));
 }
 
 // ---------------------------------------------------------------- archive

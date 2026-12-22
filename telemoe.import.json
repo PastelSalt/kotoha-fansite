@@ -1,0 +1,14 @@
+{
+  "timeZone": "Asia/Tokyo",
+  "location": "/",
+  "events": {
+    "section_dwell": { "name": "section_time", "prop": "section", "from": ["section"], "count": "reach", "ms": "dwell_ms", "engagement": true },
+    "video_play": { "prop": "video", "from": ["content_id", "target"], "count": "video_play" },
+    "outbound_click": { "prop": "target", "from": ["target"], "count": "outbound" },
+    "news_link_click": { "prop": "news", "from": ["content_id"], "count": "news_link" },
+    "gallery_open": { "prop": "image", "from": ["content_id"], "count": "gallery_open" },
+    "gallery_credit_click": { "prop": "image", "from": ["content_id"], "count": "gallery_credit" },
+    "language_switch": { "prop": "to", "from": ["language"], "count": "lang_switch" },
+    "loader_timing": { "count": "loader_n", "ms": "loader_ms" }
+  }
+}

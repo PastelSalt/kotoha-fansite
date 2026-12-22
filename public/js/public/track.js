@@ -1,6 +1,7 @@
 // Cookieless first-party analytics. Events are batched and sent with sendBeacon to /api/track;
 // nothing is stored in the browser (the visit id lives only in memory for this page load).
 import { currentLang } from '../shared/i18n-core.js';
+import { forTeleMoe } from './telemoe-events.js';
 
 const ENDPOINT = '/api/track';
 const visitId = crypto.randomUUID?.() || `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 12)}`;
@@ -16,6 +17,28 @@ function referrerHost() {
     const host = document.referrer ? new URL(document.referrer).hostname : '';
     return host && host !== location.hostname ? host : '';
   } catch { return ''; }
+}
+
+// ---------------------------------------------------------------- TeleMoe (runs beside this tracker)
+let telemoe = null;
+const early = [];       // calls made while TeleMoe is still loading
+
+function mirror(type, data) {
+  const event = forTeleMoe(type, data);
+  const call = type === 'page_view' ? (t) => t.view() : event && ((t) => t.track(...event));
+  if (!call) return;
+  if (telemoe) call(telemoe);
+  else if (early.length < 100) early.push(call);
+}
+
+function loadTeleMoe() {
+  // Served by the site itself (api/t.js). If it cannot load, the tracker below carries on alone.
+  import('/api/t')
+    .then(({ init }) => {
+      telemoe = init({ endpoint: '/api/t', location: () => '/' });
+      early.splice(0).forEach((call) => call(telemoe));
+    })
+    .catch(() => {});
 }
 
 // ---------------------------------------------------------------- section dwell time
@@ -44,6 +67,7 @@ export function startDwell() {
 
 // ---------------------------------------------------------------- sending
 export function track(type, data = {}) {
+  mirror(type, data);
   queue.push({ t: type, ...data });
   if (queue.length >= 25) flush();
 }
@@ -51,7 +75,11 @@ export function track(type, data = {}) {
 export function flush() {
   closeStretch();
   for (const [s, ms] of Object.entries(dwell)) {
-    if (ms >= 500) queue.push({ t: 'section_dwell', s, ms: Math.round(ms) });
+    if (ms >= 500) {
+      const dwelt = { s, ms: Math.round(ms) };
+      mirror('section_dwell', dwelt);
+      queue.push({ t: 'section_dwell', ...dwelt });
+    }
     delete dwell[s];
   }
   if (!queue.length) return;
@@ -80,4 +108,6 @@ export function initTracking() {
       ...(trackType ? { ct: trackType } : {}),
     });
   }, true);
+  // Last, so that on leaving the page the listeners above report first and TeleMoe's send afterwards.
+  loadTeleMoe();
 }

@@ -1,0 +1,16 @@
+{
+  "app": "kotoha-fansite",
+  "events": {
+    "section_time": {
+      "duration": true,
+      "props": { "section": { "type": "enum", "values": ["home", "about", "news", "discography", "gallery", "footer"] } }
+    },
+    "video_play": { "props": { "video": { "type": "id", "pattern": "^[A-Za-z0-9_.:-]{1,60}$", "keep": true } } },
+    "outbound_click": { "props": { "target": { "type": "id", "pattern": "^[A-Za-z0-9_.:-]{1,60}$", "keep": true } } },
+    "news_link_click": { "props": { "news": { "type": "id", "pattern": "^[0-9]{1,12}$", "keep": true } } },
+    "gallery_open": { "props": { "image": { "type": "id", "pattern": "^[0-9]{1,12}$", "keep": true } } },
+    "gallery_credit_click": { "props": { "image": { "type": "id", "pattern": "^[0-9]{1,12}$", "keep": true } } },
+    "language_switch": { "props": { "to": { "type": "enum", "values": ["en", "ja"] } } },
+    "loader_timing": { "duration": true }
+  }
+}

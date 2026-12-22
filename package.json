@@ -19,6 +19,7 @@
   },
   "scripts": {
     "dev": "npx vercel dev",
+    "test": "node --test tests/telemoe.test.js",
     "db:migrate": "node --env-file=.env.local scripts/migrate.js",
     "db:status": "node --env-file=.env.local scripts/migrate.js --status",
     "db:seed": "node --env-file=.env.local scripts/run-sql.js db/seed.sql",
@@ -29,9 +30,11 @@
   },
   "dependencies": {
     "@neondatabase/serverless": "^1.1.0",
-    "@node-rs/argon2": "^2.2.1"
+    "@node-rs/argon2": "^2.2.1",
+    "telemoe": "github:PastelSalt/telemoe#a0a00b29e95d255193647e3513172f189d0026a3"
   },
   "devDependencies": {
+    "@electric-sql/pglite": "^0.5.17",
     "sharp": "^0.35.4"
   }
 }
