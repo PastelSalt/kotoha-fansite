@@ -2,21 +2,54 @@ import { isCalm } from './motionPrefs.js';
 
 const NS = 'http://www.w3.org/2000/svg';
 const SPRITE = '/assets/svg/v2-sprite.svg';
-const SHAPES = [
-  ['spark', { '--c1': '#fff2b3', '--c2': '#e0a92e' }],
-  ['spark', { '--c1': '#ffd0de', '--c2': '#ef5f8d' }],
-  ['spark', { '--c1': '#ffffff', '--c2': '#a98be6' }],
-  ['heart', { '--c1': '#ef5f8d' }],
-  ['cl-leaf', { '--c1': '#5ea73a', '--c2': '#8fd16b', '--c3': '#dcf3c9', '--c4': '#2f7a1f' }],
-  ['cl-leaf', { '--c1': '#ec6a95', '--c2': '#ffa5c2', '--c3': '#ffe3ec', '--c4': '#b8325f' }],
-];
+
+function seasonalShapes() {
+  const jstMonth = new Date(Date.now() + 9 * 3600e3).getUTCMonth() + 1;
+  if (jstMonth === 3 || jstMonth === 4) {
+    // Spring sakura + clover
+    return [
+      ['spark', { '--c1': '#ffd6e6', '--c2': '#ef5f8d' }],
+      ['heart', { '--c1': '#ff92b6' }],
+      ['spark', { '--c1': '#fff2b3', '--c2': '#e0a92e' }],
+      ['cl-leaf', { '--c1': '#5ea73a', '--c2': '#8fd16b', '--c3': '#dcf3c9', '--c4': '#2f7a1f' }],
+    ];
+  }
+  if (jstMonth >= 9 && jstMonth <= 11) {
+    // Autumn warm amber + clover
+    return [
+      ['spark', { '--c1': '#ffe4b5', '--c2': '#d97724' }],
+      ['spark', { '--c1': '#ffd0de', '--c2': '#ef5f8d' }],
+      ['cl-leaf', { '--c1': '#e0a92e', '--c2': '#f7d56f', '--c3': '#fff4cc', '--c4': '#946312' }],
+      ['cl-leaf', { '--c1': '#5ea73a', '--c2': '#8fd16b', '--c3': '#dcf3c9', '--c4': '#2f7a1f' }],
+    ];
+  }
+  if (jstMonth === 12 || jstMonth <= 2) {
+    // Winter frost sky + soft gold
+    return [
+      ['spark', { '--c1': '#ffffff', '--c2': '#7cc3ea' }],
+      ['spark', { '--c1': '#ffd0de', '--c2': '#ef5f8d' }],
+      ['spark', { '--c1': '#fff2b3', '--c2': '#e0a92e' }],
+      ['cl-leaf', { '--c1': '#5ea73a', '--c2': '#8fd16b', '--c3': '#dcf3c9', '--c4': '#2f7a1f' }],
+    ];
+  }
+  // Summer clover & sparkles
+  return [
+    ['spark', { '--c1': '#fff2b3', '--c2': '#e0a92e' }],
+    ['spark', { '--c1': '#ffd0de', '--c2': '#ef5f8d' }],
+    ['spark', { '--c1': '#ffffff', '--c2': '#a98be6' }],
+    ['heart', { '--c1': '#ef5f8d' }],
+    ['cl-leaf', { '--c1': '#5ea73a', '--c2': '#8fd16b', '--c3': '#dcf3c9', '--c4': '#2f7a1f' }],
+    ['cl-leaf', { '--c1': '#ec6a95', '--c2': '#ffa5c2', '--c3': '#ffe3ec', '--c4': '#b8325f' }],
+  ];
+}
 
 export function startSparkles({ perShape = 4, every = 42 } = {}) {
   if (!matchMedia('(pointer: fine)').matches) return () => {};
+  const shapes = seasonalShapes();
   const layer = document.createElement('div');
   layer.className = 'sparkle-layer';
   layer.setAttribute('aria-hidden', 'true');
-  const pools = SHAPES.map(([symbol, colours]) => ({
+  const pools = shapes.map(([symbol, colours]) => ({
     symbol,
     next: 0,
     items: Array.from({ length: perShape }, () => {

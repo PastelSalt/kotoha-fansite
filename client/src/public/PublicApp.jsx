@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { I18nProvider, currentLang, isLangChosen, onLangChange, setLang, t } from '../shared/i18n.jsx';
 import { getJson } from './lib/api.js';
 import { upcomingRelease } from './lib/format.js';
-import { celebrateSpecialDays, homeIntro, popTitlesOnArrival } from './lib/fx.js';
+import { celebrateSpecialDays, goldenCloverReward, homeIntro, popTitlesOnArrival } from './lib/fx.js';
 import { forceHideLoader, hideLoader, showLoaderArt, showLoaderText, waitForAssets } from './lib/loader.js';
 import { startBackdrop } from './lib/backdrop.js';
 import { initScroll, scrollToEl } from './lib/scroll.js';
@@ -17,8 +17,10 @@ import { DiscographySection } from './components/DiscographySection.jsx';
 import { Footer } from './components/Footer.jsx';
 import { GallerySection } from './components/GallerySection.jsx';
 import { HomeSection } from './components/HomeSection.jsx';
+import { MobileDock } from './components/MobileDock.jsx';
 import { MobileMenu } from './components/MobileMenu.jsx';
 import { NewsSection } from './components/NewsSection.jsx';
+import { PulseStrip } from './components/PulseStrip.jsx';
 import { SiteNav } from './components/SiteNav.jsx';
 
 function decodeImage(img) {
@@ -42,16 +44,26 @@ function PublicContent() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [menuOrigin, setMenuOrigin] = useState(null);
   const [motionStarted, setMotionStarted] = useState(false);
+  const [foundClovers, setFoundClovers] = useState([]);
 
   const backdropRef = useRef(null);
   const lastMenuTriggerRef = useRef(null);
   const loaderDoneRef = useRef(false);
   const galleryRef = useRef({ items: [], cursor: null, done: false, busy: false });
 
-  const newsList = usePagedList({ endpoint: '/api/public/news', limit: 20 });
-  const videosList = usePagedList({ endpoint: '/api/public/videos', limit: 20, axis: 'x' });
-  const discoList = usePagedList({ endpoint: '/api/public/discography', limit: 20 });
-  const achievementsList = usePagedList({ endpoint: '/api/public/achievements', limit: 30 });
+  const newsList = usePagedList({ endpoint: '/api/public/news', limit: 20, axis: 'page' });
+  const videosList = usePagedList({ endpoint: '/api/public/videos', limit: 20, axis: 'page' });
+  const discoList = usePagedList({ endpoint: '/api/public/discography', limit: 20, axis: 'page' });
+  const achievementsList = usePagedList({ endpoint: '/api/public/achievements', limit: 30, axis: 'page' });
+
+  const discoverClover = useCallback((key) => {
+    setFoundClovers((prev) => {
+      if (prev.includes(key)) return prev;
+      const next = [...prev, key];
+      if (next.length === 3) goldenCloverReward();
+      return next;
+    });
+  }, []);
 
   const loadHome = useCallback(async () => {
     setHomeStatus('loading');
@@ -233,6 +245,7 @@ function PublicContent() {
         menuOpen={menuOpen}
         onOpenMenu={openMenu}
         onPickLanguage={handlePickLanguage}
+        onDiscoverClover={discoverClover}
       />
 
       <MobileMenu
@@ -250,12 +263,16 @@ function PublicContent() {
           homeData={homeData}
           homeStatus={homeStatus}
           onRetryHome={loadHome}
-          upcoming={upcoming}
-          fanArtPick={fanArtPick}
           motionStarted={motionStarted}
         />
 
-        <AboutSection />
+        <PulseStrip
+          upcoming={upcoming}
+          fanArtPick={fanArtPick}
+          galleryStatus={galleryStatus}
+        />
+
+        <AboutSection onDiscoverClover={discoverClover} />
 
         <NewsSection newsList={newsList} videosList={videosList} />
 
@@ -274,7 +291,13 @@ function PublicContent() {
         />
       </main>
 
-      <Footer galleryItems={galleryItems} onPickLanguage={handlePickLanguage} />
+      <Footer
+        galleryItems={galleryItems}
+        onPickLanguage={handlePickLanguage}
+        cloversFound={foundClovers.length}
+      />
+
+      <MobileDock activeSection={activeSection} hidden={menuOpen} />
     </>
   );
 }

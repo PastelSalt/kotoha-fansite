@@ -25,13 +25,22 @@
     "discography": "discography",
     "gallery": "gallery"
   },
+  "navShort": {
+    "home": "Home",
+    "about": "About",
+    "news": "News",
+    "discography": "Music",
+    "gallery": "Art"
+  },
   "common": {
     "scrollMore": "scroll for more!",
     "menu": "menu",
     "close": "Close",
+    "loadMore": "Load more",
     "retry": "Couldn't load this. Tap to try again.",
     "artUnknown": "Artist unknown — contact us to be credited",
-    "opensNewTab": "(opens in a new tab)"
+    "opensNewTab": "(opens in a new tab)",
+    "copied": "Copied!"
   },
   "links": {
     "watch": "Watch",
@@ -76,11 +85,21 @@
     "bubbleVideo": "check it out ♡",
     "fanArtTitle": "FAN ART",
     "fanArtBy": "of the moment · by {name}",
-    "seeGallery": "See the gallery ✿"
+    "seeGallery": "See the gallery ✿",
+    "spotlightVideo": "Latest Work",
+    "spotlightNews": "Latest News",
+    "tonight": "TONIGHT",
+    "copyLocalTime": "Copy local time",
+    "addCalendar": "Add reminder",
+    "liveChannels": "Watch on",
+    "birthdayBanner": "🎂 Happy Birthday, Kotoha! (June 10 JST)",
+    "anniversaryBanner": "🍀 Happy VTuber Debut Anniversary! (July 8 JST)"
   },
   "video": {
     "play": "Play video: {title}",
     "latest": "Latest",
+    "nowPlaying": "NOW PLAYING",
+    "playlistTitle": "Up Next",
     "empty": "No videos yet — check back soon! 🍀",
     "list": "More works"
   },
@@ -138,7 +157,8 @@
     "title": "News on Kotoha",
     "empty": "No news yet — check back soon! 🍀",
     "heading": "NEWS",
-    "new": "NEW"
+    "new": "NEW",
+    "readMore": "All news"
   },
   "discography": {
     "title": "Discography",
@@ -158,7 +178,15 @@
     "comingSoon": "Coming soon",
     "inDays": "in {n} days",
     "daysToGo": "DAYS TO GO",
-    "releaseOn": "Release · {date}"
+    "releaseOn": "Release · {date}",
+    "filterAll": "All",
+    "filterSingle": "Singles",
+    "filterAlbum": "Albums & EPs",
+    "filterTieIn": "Tie-ins",
+    "filterOther": "Covers & More",
+    "quickPlay": "Quick play",
+    "hidePreview": "Hide preview",
+    "earlierYear": "{year} ({count})"
   },
   "gallery": {
     "by": "by {name}",
@@ -172,7 +200,8 @@
     "counter": "{n} / {total}",
     "heading": "GALLERY",
     "thanks": "thank you, artists! ♡",
-    "note": "Every artwork is credited on its tile and in the viewer, with a link to the original post."
+    "note": "Every artwork is credited on its tile and in the viewer, with a link to the original post.",
+    "filterAllArtists": "All artists"
   },
   "footer": {
     "disclaimer": "This is an unofficial, non-profit fan site. It is not affiliated with Kotoha, HaKoniwalily, HoneyWorks or AiceClass. All characters and artwork belong to their respective owners and artists.",
@@ -187,7 +216,8 @@
     "madeByLabel": "Made by",
     "seeMore": "See more work",
     "sisters": "Sister sites",
-    "madeBy": "Made by Kyle Zoleta (Moeko Works), as a fan"
+    "madeBy": "Made by Kyle Zoleta (Moeko Works), as a fan",
+    "cloverHunt": "Clover hunt: {n}/3"
   },
   "credits": {
     "model": "Character design & model",

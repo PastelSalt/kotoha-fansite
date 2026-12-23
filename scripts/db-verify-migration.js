@@ -24,6 +24,7 @@ const EXPECTED_TABLES = [
   'activity_log',
   'analytics_events',
   'analytics_daily',
+  'analytics_salts',
   'analytics_daily_breakdown',
 ];
 

@@ -13,4 +13,28 @@ export function nextStream(now = Date.now()) {
   return null;
 }
 
+export function isStreamDayJst(now = Date.now()) {
+  const jst = new Date(now + 9 * 3600e3);
+  return STREAM_DAYS.includes(jst.getUTCDay());
+}
+
+export function buildStreamIcs(startMs) {
+  const fmt = (ms) => new Date(ms).toISOString().replace(/[-:]/g, '').replace(/\.\d{3}Z$/, 'Z');
+  return [
+    'BEGIN:VCALENDAR',
+    'VERSION:2.0',
+    'PRODID:-//Kotoha Fan Site//Stream Reminder//EN',
+    'BEGIN:VEVENT',
+    `UID:kotoha-stream-${startMs}@kotoha-fansite`,
+    `DTSTAMP:${fmt(Date.now())}`,
+    `DTSTART:${fmt(startMs)}`,
+    `DTEND:${fmt(startMs + LIVE_MS)}`,
+    'SUMMARY:Kotoha Regular Stream (21:00 JST)',
+    'DESCRIPTION:TwitCasting / Twitch stream by Kotoha (HaKoniwalily)',
+    'URL:https://twitcasting.tv/kotoha_ktnh',
+    'END:VEVENT',
+    'END:VCALENDAR',
+  ].join('\r\n');
+}
+
 export const pad2 = (n) => String(n).padStart(2, '0');

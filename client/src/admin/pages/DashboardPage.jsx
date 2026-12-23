@@ -65,35 +65,56 @@ export function DashboardPage({ user }) {
 
       <div className="tiles">
         {summary
-          ? CONTENT_TILES.map(([name, iconName]) => {
-            const pub = Number(summary[`${name}_published`]) || 0;
-            const draft = Number(summary[`${name}_draft`]) || 0;
-            const total = pub + draft;
-            return (
-              <a key={name} className="tile" href={`#/${name}`}>
+          ? (
+            <>
+              {CONTENT_TILES.map(([name, iconName]) => {
+                const pub = Number(summary[`${name}_published`]) || 0;
+                const draft = Number(summary[`${name}_draft`]) || 0;
+                const total = pub + draft;
+                return (
+                  <a key={name} className="tile" href={`#/${name}`}>
+                    <div className="tile__top">
+                      <span className="tile__icon"><AdminIcon name={iconName} /></span>
+                      <span className="tile__go"><AdminIcon name="arrow-right" /></span>
+                    </div>
+                    <p className="tile__label">{t(`nav.${name}`)}</p>
+                    <p className="tile__value">{String(pub)}<small>{t('dashboard.published')}</small></p>
+                    <div className="tile__foot">
+                      {draft ? (
+                        <span className="pill pill--draft">
+                          {t(draft === 1 ? 'dashboard.draft1' : 'dashboard.draftsN', { n: draft })}
+                        </span>
+                      ) : (
+                        <span className="tile__ok">{t('dashboard.allPublished')}</span>
+                      )}
+                    </div>
+                    <div className="split" aria-hidden="true">
+                      <span className="split__pub" style={{ width: `${total ? (pub / total) * 100 : 0}%` }} />
+                    </div>
+                  </a>
+                );
+              })}
+              <a key="archive" className="tile" href="#/archive">
                 <div className="tile__top">
-                  <span className="tile__icon"><AdminIcon name={iconName} /></span>
+                  <span className="tile__icon"><AdminIcon name="archive" /></span>
                   <span className="tile__go"><AdminIcon name="arrow-right" /></span>
                 </div>
-                <p className="tile__label">{t(`nav.${name}`)}</p>
-                <p className="tile__value">{String(pub)}<small>{t('dashboard.published')}</small></p>
+                <p className="tile__label">{t('nav.archive')}</p>
+                <p className="tile__value">
+                  {String(Number(summary.archived) || 0)}
+                  <small>{t('dashboard.itemsLabel')}</small>
+                </p>
                 <div className="tile__foot">
-                  {draft ? (
-                    <span className="pill pill--draft">
-                      {t(draft === 1 ? 'dashboard.draft1' : 'dashboard.draftsN', { n: draft })}
-                    </span>
-                  ) : (
-                    <span className="tile__ok">{t('dashboard.allPublished')}</span>
-                  )}
+                  <span className="tile__ok">{t('dashboard.archivedHint')}</span>
                 </div>
                 <div className="split" aria-hidden="true">
-                  <span className="split__pub" style={{ width: `${total ? (pub / total) * 100 : 0}%` }} />
+                  <span className="split__pub" style={{ width: summary.archived ? '100%' : '0%' }} />
                 </div>
               </a>
-            );
-          })
-          : CONTENT_TILES.map(([name]) => (
-            <div key={name} className="skeleton skeleton--tile" aria-hidden="true" />
+            </>
+          )
+          : [0, 1, 2, 3, 4, 5].map((i) => (
+            <div key={i} className="skeleton skeleton--tile" aria-hidden="true" />
           ))}
       </div>
 

@@ -17,7 +17,7 @@ const confirmed = args.has('--yes-reset-everything');
 const skipCloudinary = args.has('--skip-cloudinary');
 
 const TABLES = ['videos', 'news', 'achievements', 'discography_items', 'gallery_images', 'archived_content',
-  'activity_log', 'analytics_events', 'analytics_daily', 'admin_sessions', 'login_attempts', 'admin_users'];
+  'activity_log', 'analytics_events', 'analytics_daily', 'analytics_salts', 'admin_sessions', 'login_attempts', 'admin_users'];
 
 const username = (process.env.ADMIN_BOOTSTRAP_USERNAME || '').trim().toLowerCase();
 const password = process.env.ADMIN_BOOTSTRAP_PASSWORD || '';

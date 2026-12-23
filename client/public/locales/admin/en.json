@@ -117,7 +117,9 @@
     "contentTitle": "Site content",
     "draft1": "1 draft",
     "draftsN": "{n} drafts",
-    "allPublished": "All published"
+    "allPublished": "All published",
+    "itemsLabel": "items",
+    "archivedHint": "Stored safely in Archive"
   },
   "content": {
     "videos": {
@@ -356,6 +358,12 @@
     "removedItem": "#{id} (removed)",
     "privacyNote": "No cookies are used and no IP addresses are stored. Admin browsers signed in to this panel, bots and test sites are not counted. Detailed records are kept for 90 days; daily totals are kept.",
     "groups": {
+      "audience": "Audience",
+      "traffic": "Traffic",
+      "engagement": "Engagement"
+    },
+    "tabs": {
+      "overview": "Overview",
       "audience": "Audience",
       "traffic": "Traffic",
       "engagement": "Engagement"

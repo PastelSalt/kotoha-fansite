@@ -123,6 +123,21 @@ Eliminate all 11 public and 7 admin sub-13px readable text warnings identified i
 
 ---
 
+### Section 3.5 — Mobile-First Visual Experience & Ergonomics (`<= 799px`)
+To make mobile phones (`390×844`, `360×800`) and touch tablets feel purposefully designed rather than a stacked desktop column:
+1. **Portrait Mobile Poster Cover (`#home`, `<= 799px` portrait):** Open a dedicated `~34svh` breathing art window (`home-art-window`) between Logo+Role (above her hat) and Socials+Countdown (below her chin), paired with a bottom-up vignette scrim (`scrim--home`) so Kotoha's winking portrait remains vivid and unobstructed on first load.
+2. **Floating Bottom Thumb Dock (`MobileDock.jsx`, `<= 799px` & `min-height: 501px`):** Thumb-zone 5-section quick bar (`Home | About | News | Music | Art` / JA equivalents) with crisp SVG icons, `13px` bold labels, active pink pill highlight, `env(safe-area-inset-bottom)` safe-area inset, and generous footer bottom padding (automatically hidden on `<= 500px` landscape or while the full-screen menu is open).
+3. **Horizontal Swipeable Editorial Rails (Native Free Scroll, Zero Scroll-Snap):**
+   - `#pulse` `.pulse-grid` switches on `<= 799px` to a horizontal peek carousel (`84vw`, max `340px` cards) cutting mobile vertical scroll height significantly.
+   - `#news` `.cinema__rail` becomes a compact horizontal thumbnail filmstrip (`176px` cards) so the Lead News Story surfaces immediately below the player.
+   - `.filter-bar` (Discography & Gallery) gets a soft right-edge fade mask (`mask-image`) so clipped chips clearly afford horizontal swiping.
+4. **Compact Touch-First Cards & Safe Typography (`>= 13px`):**
+   - Horizontal top-stub `.ticket__stub` boarding pass under `<= 499px` so Countdown digits + reminder actions fit comfortably without cramping.
+   - Compact `min(280px, 76vw)` `.clover-stage` and 2-up paired short profile facts in About; tighter `88px` Discography vinyl sleeves (`<= 540px`); slimmer `.tile__credit` strips on mobile Gallery tiles (`<= 699px`) revealing more artwork.
+   - Mobile Admin (`<= 640px`): horizontal 3-up Hero KPI metric bar and single-row horizontally scrollable `.analytics-tabs` strip with right-edge fade mask.
+
+---
+
 ## 4. Admin Panel Visual Hierarchy Overhaul (`/admin` & `/login`)
 
 | Screen / Component | Visual Issue in `v2` | `v3` Redesign Solution | Target Files |
@@ -144,6 +159,7 @@ Eliminate all 11 public and 7 admin sub-13px readable text warnings identified i
 | **Phase 2: Home & About Overhaul** | Magazine-cover `#home`, `#pulse` strip, `.ics`/local-time export, asymmetric About dossier | `HomeSection.jsx`, `PulseStrip.jsx` (new), `AboutSection.jsx`, `countdown.js`, `layout.css`, `locales/{en,ja}.json` | Zero hero badge/stamp overlaps at `1920`, `1366`, `1000`, `768`, `390`, `360` |
 | **Phase 3: News, Discography & Gallery** | Cinema screening stage, lead news feed, vinyl filter/preview shelf, collapsible timeline, artist filter & unobstructed Lightbox | `NewsSection.jsx`, `DiscographySection.jsx`, `GallerySection.jsx`, `PublicApp.jsx`, `components.css`, `layout.css` | Valid landmarks/lists; mobile Lightbox buttons outside artwork corners |
 | **Phase 4: Admin Dashboard & Polish** | 6th Archive tile, tabbed Analytics, touch chart tooltips, dialog `.segmented` fix, seasonal/clover-hunt delight | `DashboardPage.jsx`, `AnalyticsSection.jsx`, `ContentPage.jsx`, `admin.css`, `fx.js`, `Footer.jsx`, `locales/admin/{en,ja}.json` | Symmetric mobile tiles; working tabbed analytics & touch chart tooltips |
+| **Phase 4.5: Mobile Visual Priority** | Portrait `#home` art window + vignette scrim, floating thumb-zone `MobileDock`, horizontal swipeable Pulse/News rails, compact boarding-pass ticket, touch Admin KPI bar | `MobileDock.jsx` (new), `PublicApp.jsx`, `HomeSection.jsx`, `CloverSprite.jsx`, `layout.css`, `components.css`, `admin.css`, `locales/{en,ja}.json` | Unobstructed Kotoha face at `390`/`360`; docked nav & footer clearance; zero sub-`13px` text |
 | **Phase 5: Build & Full Playwright Audit** | `npm.cmd run build`, Express smoke test, Playwright 13-run audit + visual comparison screenshots | `dist/`, `scratch/pw-audit/audit.mjs` (updated selectors if needed) | `overflowX: 0`, `contrastFail: 0`, `pageErrors: 0`, `cspViolations: 0`, `minRevealOpacity >= 0.75` |
 
 ---
@@ -159,4 +175,4 @@ Before merging `kotoha-v3-experiment` (or cherry-picking winning experiments bac
    - `homeGeometry` overlap flags all `false` (`navOverlapsHomeComp`, `badgeOverlaps*`, `scrollCueOverlaps*`, `stampOutsideViewport`, `bubbleOutsideViewport`)
    - `minRevealOpacity >= 0.75` on every visible section after scroll
    - `pageErrors: 0`, `cspViolations: 0`
-4. Side-by-side visual screenshot review against `kotoha-v2` confirms the experimental redesign feels noticeably calmer, clearer in hierarchy, and unmistakably true to Kotoha's world.
+4. Side-by-side visual screenshot review against `kotoha-v2` confirms both desktop and mobile (`390×844`, `360×800`, `800×360`) feel purposeful, uncluttered around Kotoha's portrait, comfortable in thumb-zone ergonomics, and unmistakably true to Kotoha's world.

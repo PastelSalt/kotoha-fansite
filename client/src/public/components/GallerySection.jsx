@@ -20,8 +20,10 @@ export function GallerySection({ items, status, done, onLoadMore, onRetry }) {
   const sentinelRef = useRef(null);
   const dialogRef = useRef(null);
   const imgRef = useRef(null);
+  const swipeRef = useRef(null);
   const [colCount, setColCount] = useState(5);
   const [currentIdx, setCurrentIdx] = useState(-1);
+  const [selectedArtist, setSelectedArtist] = useState('all');
 
   useEffect(() => {
     const box = masonryRef.current;
@@ -49,17 +51,45 @@ export function GallerySection({ items, status, done, onLoadMore, onRetry }) {
     return () => io.disconnect();
   }, [onLoadMore]);
 
+  const artistNames = useMemo(() => {
+    const seen = new Map();
+    for (const item of items) {
+      const name = item.authorName?.trim();
+      if (name && !seen.has(name)) seen.set(name, (seen.get(name) || 0) + 1);
+      else if (name) seen.set(name, seen.get(name) + 1);
+    }
+    return [...seen.keys()];
+  }, [items]);
+
+  const filteredItems = useMemo(
+    () => (selectedArtist === 'all' ? items : items.filter((img) => img.authorName?.trim() === selectedArtist)),
+    [items, selectedArtist],
+  );
+
   const columns = useMemo(() => {
     const cols = Array.from({ length: colCount }, () => []);
     const heights = new Array(colCount).fill(0);
-    items.forEach((img, index) => {
+    filteredItems.forEach((img, index) => {
       const col = heights.indexOf(Math.min(...heights));
       cols[col].push({ img, index });
       const ratio = img.width ? img.height / img.width : 1;
       heights[col] += ratio;
     });
     return cols;
-  }, [items, colCount]);
+  }, [filteredItems, colCount]);
+
+  useEffect(() => {
+    if (currentIdx < 0 || !filteredItems.length) return;
+    const len = filteredItems.length;
+    [
+      filteredItems[(currentIdx + 1) % len],
+      filteredItems[(currentIdx - 1 + len) % len],
+    ].forEach((neighbor) => {
+      if (!neighbor?.url) return;
+      const preload = new Image();
+      preload.src = cloudinaryUrl(neighbor.url, 1600);
+    });
+  }, [currentIdx, filteredItems]);
 
   const openLightbox = useCallback((index, tileEl) => {
     const dlg = dialogRef.current;
@@ -100,15 +130,15 @@ export function GallerySection({ items, status, done, onLoadMore, onRetry }) {
   }, []);
 
   const stepLightbox = useCallback((delta) => {
-    if (!items.length) return;
+    if (!filteredItems.length) return;
     setCurrentIdx((prev) => {
-      const next = (prev + delta + items.length) % items.length;
-      if (next >= items.length - 3) onLoadMore();
+      const next = (prev + delta + filteredItems.length) % filteredItems.length;
+      if (selectedArtist === 'all' && next >= filteredItems.length - 3) onLoadMore();
       return next;
     });
-  }, [items.length, onLoadMore]);
+  }, [filteredItems.length, selectedArtist, onLoadMore]);
 
-  const currentItem = currentIdx >= 0 ? items[currentIdx] : null;
+  const currentItem = currentIdx >= 0 ? filteredItems[currentIdx] : null;
 
   return (
     <section
@@ -137,10 +167,40 @@ export function GallerySection({ items, status, done, onLoadMore, onRetry }) {
           <span className="paper board-note">{t('gallery.note')}</span>
         </p>
 
+        {artistNames.length > 1 && (
+          <div className="filter-bar reveal" role="group" aria-label={t('gallery.heading')}>
+            <button
+              type="button"
+              className="filter-chip"
+              aria-pressed={String(selectedArtist === 'all')}
+              onClick={() => { setSelectedArtist('all'); setCurrentIdx(-1); }}
+            >
+              {t('gallery.filterAllArtists')}
+            </button>
+            {artistNames.map((name) => (
+              <button
+                key={name}
+                type="button"
+                className="filter-chip"
+                aria-pressed={String(selectedArtist === name)}
+                onClick={() => { setSelectedArtist(name); setCurrentIdx(-1); }}
+              >
+                {name}
+              </button>
+            ))}
+          </div>
+        )}
+
         <div className="masonry" id="masonry" ref={masonryRef} data-state={status}>
+          {status === 'loading' && !items.length && Array.from({ length: colCount }).map((_, c) => (
+            <div key={c} className="masonry__col" aria-hidden="true">
+              <div className="skeleton skeleton--tile" />
+              <div className="skeleton skeleton--tile" style={{ height: '160px' }} />
+            </div>
+          ))}
           {status === 'error' && <StateNote kind="error" onRetry={onRetry} />}
-          {status === 'ready' && !items.length && <StateNote kind="empty" textKey="gallery.empty" />}
-          {items.length > 0 && columns.map((col, colIdx) => (
+          {status === 'ready' && !filteredItems.length && <StateNote kind="empty" textKey="gallery.empty" />}
+          {filteredItems.length > 0 && columns.map((col, colIdx) => (
             <div key={colIdx} className="masonry__col">
               {col.map(({ img, index }) => (
                 <button
@@ -176,12 +236,12 @@ export function GallerySection({ items, status, done, onLoadMore, onRetry }) {
             className="btn btn--ghost"
             type="button"
             id="gallery-more"
-            hidden={done || status !== 'ready'}
+            hidden={done || status !== 'ready' || selectedArtist !== 'all'}
             onClick={onLoadMore}
           >
             {t('gallery.loadMore')}
           </button>
-          <p className="sticker sticker--sm" id="gallery-end" hidden={!done || !items.length}>
+          <p className="sticker sticker--sm" id="gallery-end" hidden={!done || !filteredItems.length}>
             {t('gallery.end')}
           </p>
         </div>
@@ -201,36 +261,69 @@ export function GallerySection({ items, status, done, onLoadMore, onRetry }) {
         }}
         onClose={() => unlockScroll()}
       >
-        <button
-          className="lightbox__close"
-          type="button"
-          data-lightbox-close=""
-          aria-label={t('common.close')}
-          onClick={() => dialogRef.current?.close()}
+        <div className="lightbox__bar">
+          <span className="lightbox__count">
+            {currentItem ? t('gallery.counter', { n: currentIdx + 1, total: filteredItems.length }) : ''}
+          </span>
+          <button
+            className="lightbox__close"
+            type="button"
+            data-lightbox-close=""
+            aria-label={t('common.close')}
+            onClick={() => dialogRef.current?.close()}
+          >
+            <Icon name="x" />
+          </button>
+        </div>
+
+        <div
+          className="lightbox__stage"
+          onPointerDown={(e) => {
+            swipeRef.current = { x: e.clientX, y: e.clientY };
+          }}
+          onPointerUp={(e) => {
+            const start = swipeRef.current;
+            swipeRef.current = null;
+            if (!start) return;
+            const dx = e.clientX - start.x;
+            const dy = e.clientY - start.y;
+            if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy)) {
+              stepLightbox(dx < 0 ? 1 : -1);
+            }
+          }}
         >
-          <Icon name="x" />
-        </button>
-        <button
-          className="lightbox__nav lightbox__nav--prev"
-          type="button"
-          data-lightbox-prev=""
-          aria-label={t('gallery.prev')}
-          onClick={() => stepLightbox(-1)}
-        >
-          <Icon name="chevron-left" />
-        </button>
-        <figure>
+          <button
+            className="lightbox__nav lightbox__nav--stage lightbox__nav--prev"
+            type="button"
+            data-lightbox-prev=""
+            aria-label={t('gallery.prev')}
+            onClick={() => stepLightbox(-1)}
+          >
+            <Icon name="chevron-left" />
+          </button>
           <img
             id="lightbox-img"
             ref={imgRef}
             src={currentItem ? cloudinaryUrl(currentItem.url, 1600) : undefined}
             alt={currentItem ? t('gallery.alt', { name: currentItem.authorName }) : ''}
           />
-          <figcaption className="lightbox__caption" id="lightbox-caption">
+          <button
+            className="lightbox__nav lightbox__nav--stage lightbox__nav--next"
+            type="button"
+            data-lightbox-next=""
+            aria-label={t('gallery.next')}
+            onClick={() => stepLightbox(1)}
+          >
+            <Icon name="chevron-right" />
+          </button>
+        </div>
+
+        <figcaption className="lightbox__caption" id="lightbox-caption">
+          <div className="lightbox__caption-meta">
             {currentItem && (
               <>
                 <span className="lightbox__text">
-                  {`${t('gallery.by', { name: currentItem.authorName })} · ${t('gallery.counter', { n: currentIdx + 1, total: items.length })}`}
+                  {t('gallery.by', { name: currentItem.authorName })}
                 </span>
                 {currentItem.sourceUrl && (
                   <a
@@ -247,17 +340,26 @@ export function GallerySection({ items, status, done, onLoadMore, onRetry }) {
                 )}
               </>
             )}
-          </figcaption>
-        </figure>
-        <button
-          className="lightbox__nav lightbox__nav--next"
-          type="button"
-          data-lightbox-next=""
-          aria-label={t('gallery.next')}
-          onClick={() => stepLightbox(1)}
-        >
-          <Icon name="chevron-right" />
-        </button>
+          </div>
+          <div className="lightbox__controls">
+            <button
+              className="lightbox__nav lightbox__nav--prev"
+              type="button"
+              aria-label={t('gallery.prev')}
+              onClick={() => stepLightbox(-1)}
+            >
+              <Icon name="chevron-left" />
+            </button>
+            <button
+              className="lightbox__nav lightbox__nav--next"
+              type="button"
+              aria-label={t('gallery.next')}
+              onClick={() => stepLightbox(1)}
+            >
+              <Icon name="chevron-right" />
+            </button>
+          </div>
+        </figcaption>
       </dialog>
     </section>
   );

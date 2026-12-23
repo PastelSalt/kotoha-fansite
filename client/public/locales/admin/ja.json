@@ -117,7 +117,9 @@
     "contentTitle": "サイトのコンテンツ",
     "draft1": "下書き 1件",
     "draftsN": "下書き {n}件",
-    "allPublished": "すべて公開中"
+    "allPublished": "すべて公開中",
+    "itemsLabel": "件保存",
+    "archivedHint": "アーカイブに保管中"
   },
   "content": {
     "videos": {
@@ -356,6 +358,12 @@
     "removedItem": "#{id}（削除済み）",
     "privacyNote": "Cookieは使用せず、IPアドレスも保存していません。この管理画面にログイン中のブラウザ、ボット、テスト環境からのアクセスは集計されません。詳細な記録は90日間、日ごとの合計はその後も保存されます。",
     "groups": {
+      "audience": "訪問者",
+      "traffic": "アクセス",
+      "engagement": "反応"
+    },
+    "tabs": {
+      "overview": "概要",
       "audience": "訪問者",
       "traffic": "アクセス",
       "engagement": "反応"

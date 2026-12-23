@@ -5,7 +5,7 @@ import { CloverSprite, Icon } from './CloverSprite.jsx';
 import { MotionToggle } from './MotionToggle.jsx';
 import { SocialList } from './SocialList.jsx';
 
-export function Footer({ galleryItems, onPickLanguage }) {
+export function Footer({ galleryItems, onPickLanguage, cloversFound = 0 }) {
   const { t } = useI18n();
 
   const officialItems = useMemo(
@@ -211,6 +211,16 @@ export function Footer({ galleryItems, onPickLanguage }) {
         <a className="foot__by" href="https://moekoworks.vercel.app/" target="_blank" rel="author noopener">
           <span>{t('footer.madeBy')}</span> · 2026 ↗
         </a>
+        <p className="clover-hunt" aria-live="polite">
+          {[0, 1, 2].map((i) => (
+            <CloverSprite
+              key={i}
+              symbol="cl-leaf"
+              className={i < cloversFound ? 'cl cl--gold is-lit' : 'cl is-dim'}
+            />
+          ))}
+          <span>{t('footer.cloverHunt', { n: cloversFound })}</span>
+        </p>
         <a className="btn btn--ghost btn--sm" href="#home">
           <Icon name="arrow-up" /> <span>{t('footer.backToTop')}</span>
         </a>

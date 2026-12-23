@@ -22,8 +22,8 @@ Out of scope: denial-of-service and volume testing, social engineering, and the 
 
 ## How the site protects people
 
-- No accounts and no cookies for visitors; visitor counting uses a salted hash that changes every day, and IP addresses
-  are never stored.
+- No accounts and no cookies for visitors; visitor counting uses a hash keyed with a random salt that is new each day
+  and deleted once the day is over, and IP addresses are never stored.
 - Admin passwords are hashed with Argon2id and checked against known leaks; repeated failed sign-ins lock the account
   for 15 minutes; sessions use `__Host-` cookies (`HttpOnly`, `Secure`, `SameSite=Strict`).
 - A strict Content Security Policy with Subresource Integrity on every CDN script, and HSTS (see `vercel.json`).

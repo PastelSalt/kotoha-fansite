@@ -138,6 +138,7 @@ function VisitsChart({ kind, points }) {
                 className={`chart__col${active === i ? ' is-active' : ''}`}
                 data-i={i}
                 onPointerEnter={() => setActive(i)}
+                onClick={() => setActive((prev) => (prev === i ? -1 : i))}
               >
                 <title>{`${p.key}: ${t('analytics.visitsN', { n: fmt(p.visits) })} · ${t('analytics.uniquesN', { n: fmt(p.uniques) })}`}</title>
                 <rect x={padL + i * step} y={padT} width={step} height={H - padT - padB} rx={6} className="chart__bg" />
@@ -221,10 +222,13 @@ function HoursChart({ hours }) {
   );
 }
 
+const ANALYTICS_TABS = ['overview', 'audience', 'traffic', 'engagement'];
+
 export function AnalyticsSection() {
   const { t, lang } = useI18n();
   const [range, setRange] = useState(30);
   const [chartKind, setChartKind] = useState('daily');
+  const [activeTab, setActiveTab] = useState('overview');
   const [data, setData] = useState(null);
   const [status, setStatus] = useState('loading');
   const [errMsg, setErrMsg] = useState('');
@@ -322,181 +326,209 @@ export function AnalyticsSection() {
         </div>
       </div>
 
-      <section className="panel">
-        <div className="panel__head">
-          <div>
-            <h2><AdminIcon name="chart-column" /><span>{t('analytics.visits')}</span></h2>
-            <p className="panel__total">
-              {t('analytics.totalShown', { visits: fmt(totalShownVisits), uniques: fmt(totalShownUniques) })}
+      <div className="analytics-tabs" role="tablist" aria-label={t('analytics.title')}>
+        {ANALYTICS_TABS.map((tab) => (
+          <button
+            key={tab}
+            type="button"
+            role="tab"
+            className="analytics-tab"
+            aria-selected={String(activeTab === tab)}
+            onClick={() => setActiveTab(tab)}
+          >
+            {t(`analytics.tabs.${tab}`)}
+          </button>
+        ))}
+      </div>
+
+      {activeTab === 'overview' && (
+        <div role="tabpanel">
+          <section className="panel">
+            <div className="panel__head">
+              <div>
+                <h2><AdminIcon name="chart-column" /><span>{t('analytics.visits')}</span></h2>
+                <p className="panel__total">
+                  {t('analytics.totalShown', { visits: fmt(totalShownVisits), uniques: fmt(totalShownUniques) })}
+                </p>
+              </div>
+              <div className="segmented" role="radiogroup" aria-label={t('analytics.visits')}>
+                {[['daily', t('analytics.daily')], ['weekly', t('analytics.weekly')], ['monthly', t('analytics.monthly')]].map(([v, label]) => (
+                  <label key={v}>
+                    <input
+                      type="radio"
+                      name="chart-kind"
+                      value={v}
+                      checked={chartKind === v}
+                      onChange={() => setChartKind(v)}
+                    />
+                    <span>{label}</span>
+                  </label>
+                ))}
+              </div>
+            </div>
+            <VisitsChart kind={chartKind} points={pts} />
+            <p className="chart-legend">
+              <span><i className="chart-legend__key" />{t('analytics.visitsLegend')}</span>
+              <span><i className="chart-legend__key chart-legend__key--inner" />{t('analytics.uniquesLegend')}</span>
             </p>
+          </section>
+
+          <div className="paper range-bar">
+            <h2><AdminIcon name="sliders-horizontal" /><span>{t('analytics.breakdownFor')}</span></h2>
+            <div className="segmented" role="radiogroup" aria-label={t('analytics.breakdownFor')}>
+              {[7, 30, 90, 365].map((r) => (
+                <label key={r}>
+                  <input
+                    type="radio"
+                    name="range"
+                    value={String(r)}
+                    checked={range === r}
+                    onChange={() => setRange(r)}
+                  />
+                  <span>{t(`analytics.range${r}`)}</span>
+                </label>
+              ))}
+            </div>
+            <span className="form-hint">{t('analytics.rangeVisits', { n: fmt(k.range.visits) })}</span>
           </div>
-          <div className="segmented" role="radiogroup" aria-label={t('analytics.visits')}>
-            {[['daily', t('analytics.daily')], ['weekly', t('analytics.weekly')], ['monthly', t('analytics.monthly')]].map(([v, label]) => (
-              <label key={v}>
-                <input
-                  type="radio"
-                  name="chart-kind"
-                  value={v}
-                  checked={chartKind === v}
-                  onChange={() => setChartKind(v)}
-                />
-                <span>{label}</span>
-              </label>
-            ))}
+
+          <div className="kpis kpis--range">
+            <div className="kpi">
+              <p className="kpi__label"><AdminIcon name="timer" /><span>{t('analytics.avgVisit')}</span></p>
+              <p className="kpi__value">{duration(k.avgVisitMs)}</p>
+              <p className="kpi__sub">{t('analytics.inRange', { n: range })}</p>
+            </div>
+            <div className="kpi">
+              <p className="kpi__label"><AdminIcon name="loader" /><span>{t('analytics.avgLoading')}</span></p>
+              <p className="kpi__value">{fmtSeconds1(k.avgLoaderMs)}</p>
+              <p className="kpi__sub">{t('analytics.inRange', { n: range })}</p>
+            </div>
           </div>
         </div>
-        <VisitsChart kind={chartKind} points={pts} />
-        <p className="chart-legend">
-          <span><i className="chart-legend__key" />{t('analytics.visitsLegend')}</span>
-          <span><i className="chart-legend__key chart-legend__key--inner" />{t('analytics.uniquesLegend')}</span>
-        </p>
-      </section>
+      )}
 
-      <div className="paper range-bar">
-        <h2><AdminIcon name="sliders-horizontal" /><span>{t('analytics.breakdownFor')}</span></h2>
-        <div className="segmented" role="radiogroup" aria-label={t('analytics.breakdownFor')}>
-          {[7, 30, 90, 365].map((r) => (
-            <label key={r}>
-              <input
-                type="radio"
-                name="range"
-                value={String(r)}
-                checked={range === r}
-                onChange={() => setRange(r)}
+      {activeTab === 'audience' && (
+        <div role="tabpanel">
+          <div className="stat-grid">
+            <section className="panel panel--stat">
+              <h2><AdminIcon name="smartphone" /><span>{t('analytics.devices')}</span></h2>
+              <BarList
+                emptyLabel={t('analytics.noData')}
+                rows={data.devices.map((r) => ({ label: t(`analytics.deviceNames.${r.key}`), value: r.value }))}
               />
-              <span>{t(`analytics.range${r}`)}</span>
-            </label>
-          ))}
-        </div>
-        <span className="form-hint">{t('analytics.rangeVisits', { n: fmt(k.range.visits) })}</span>
-      </div>
-
-      <div className="kpis kpis--range">
-        <div className="kpi">
-          <p className="kpi__label"><AdminIcon name="timer" /><span>{t('analytics.avgVisit')}</span></p>
-          <p className="kpi__value">{duration(k.avgVisitMs)}</p>
-          <p className="kpi__sub">{t('analytics.inRange', { n: range })}</p>
-        </div>
-        <div className="kpi">
-          <p className="kpi__label"><AdminIcon name="loader" /><span>{t('analytics.avgLoading')}</span></p>
-          <p className="kpi__value">{fmtSeconds1(k.avgLoaderMs)}</p>
-          <p className="kpi__sub">{t('analytics.inRange', { n: range })}</p>
-        </div>
-      </div>
-
-      <h3 className="group-title"><span>{t('analytics.groups.audience')}</span></h3>
-      <div className="stat-grid">
-        <section className="panel panel--stat">
-          <h2><AdminIcon name="smartphone" /><span>{t('analytics.devices')}</span></h2>
-          <BarList
-            emptyLabel={t('analytics.noData')}
-            rows={data.devices.map((r) => ({ label: t(`analytics.deviceNames.${r.key}`), value: r.value }))}
-          />
-        </section>
-        <section className="panel panel--stat">
-          <h2><AdminIcon name="globe" /><span>{t('analytics.browsers')}</span></h2>
-          <BarList
-            emptyLabel={t('analytics.noData')}
-            rows={data.browsers.map((r) => ({ label: r.key, value: r.value }))}
-          />
-        </section>
-        <section className="panel panel--stat">
-          <h2><AdminIcon name="languages" /><span>{t('analytics.languages')}</span></h2>
-          <div>
-            <BarList
-              emptyLabel={t('analytics.noData')}
-              rows={data.languages.map((r) => ({ label: LANG_NAMES[r.key] || t('analytics.unknown'), value: r.value }))}
-            />
-            <p className="form-hint bars-note">
-              {t('analytics.switches', {
-                ja: fmt(data.langSwitches.find((s) => s.key === 'ja')?.value || 0),
-                en: fmt(data.langSwitches.find((s) => s.key === 'en')?.value || 0),
-              })}
-            </p>
+            </section>
+            <section className="panel panel--stat">
+              <h2><AdminIcon name="globe" /><span>{t('analytics.browsers')}</span></h2>
+              <BarList
+                emptyLabel={t('analytics.noData')}
+                rows={data.browsers.map((r) => ({ label: r.key, value: r.value }))}
+              />
+            </section>
+            <section className="panel panel--stat">
+              <h2><AdminIcon name="languages" /><span>{t('analytics.languages')}</span></h2>
+              <div>
+                <BarList
+                  emptyLabel={t('analytics.noData')}
+                  rows={data.languages.map((r) => ({ label: LANG_NAMES[r.key] || t('analytics.unknown'), value: r.value }))}
+                />
+                <p className="form-hint bars-note">
+                  {t('analytics.switches', {
+                    ja: fmt(data.langSwitches.find((s) => s.key === 'ja')?.value || 0),
+                    en: fmt(data.langSwitches.find((s) => s.key === 'en')?.value || 0),
+                  })}
+                </p>
+              </div>
+            </section>
+            <section className="panel panel--stat">
+              <h2><AdminIcon name="map-pin" /><span>{t('analytics.countries')}</span></h2>
+              <div>
+                <p className="form-hint bars-lead">
+                  {t('analytics.japanShare', { pct: known ? Math.round((japan / known) * 100) : 0 })}
+                </p>
+                <BarList
+                  emptyLabel={t('analytics.noData')}
+                  rows={data.countries.map((r) => ({ label: countryName(r.key), value: r.value }))}
+                />
+              </div>
+            </section>
           </div>
-        </section>
-        <section className="panel panel--stat">
-          <h2><AdminIcon name="map-pin" /><span>{t('analytics.countries')}</span></h2>
-          <div>
-            <p className="form-hint bars-lead">
-              {t('analytics.japanShare', { pct: known ? Math.round((japan / known) * 100) : 0 })}
-            </p>
-            <BarList
-              emptyLabel={t('analytics.noData')}
-              rows={data.countries.map((r) => ({ label: countryName(r.key), value: r.value }))}
-            />
+        </div>
+      )}
+
+      {activeTab === 'traffic' && (
+        <div role="tabpanel">
+          <div className="stat-grid">
+            <section className="panel panel--stat">
+              <h2><AdminIcon name="link" /><span>{t('analytics.sources')}</span></h2>
+              <BarList
+                emptyLabel={t('analytics.noData')}
+                rows={data.sources.map((r) => ({ label: r.key || t('analytics.direct'), value: r.value }))}
+              />
+            </section>
+            <section className="panel panel--stat">
+              <h2><AdminIcon name="clock" /><span>{t('analytics.hours')}</span></h2>
+              <p className="form-hint">{t('analytics.hoursHint')}</p>
+              {data.hours.some((h) => h.value) ? (
+                <HoursChart hours={data.hours} />
+              ) : (
+                <StateBox text={t('analytics.noData')} small />
+              )}
+            </section>
           </div>
-        </section>
-      </div>
+        </div>
+      )}
 
-      <h3 className="group-title"><span>{t('analytics.groups.traffic')}</span></h3>
-      <div className="stat-grid">
-        <section className="panel panel--stat">
-          <h2><AdminIcon name="link" /><span>{t('analytics.sources')}</span></h2>
-          <BarList
-            emptyLabel={t('analytics.noData')}
-            rows={data.sources.map((r) => ({ label: r.key || t('analytics.direct'), value: r.value }))}
-          />
-        </section>
-        <section className="panel panel--stat">
-          <h2><AdminIcon name="clock" /><span>{t('analytics.hours')}</span></h2>
-          <p className="form-hint">{t('analytics.hoursHint')}</p>
-          {data.hours.some((h) => h.value) ? (
-            <HoursChart hours={data.hours} />
-          ) : (
-            <StateBox text={t('analytics.noData')} small />
-          )}
-        </section>
-      </div>
-
-      <h3 className="group-title"><span>{t('analytics.groups.engagement')}</span></h3>
-      <div className="stat-grid">
-        <section className="panel panel--stat">
-          <h2><AdminIcon name="layers" /><span>{t('analytics.sections')}</span></h2>
-          <p className="form-hint">{t('analytics.sectionsHint')}</p>
-          <BarList
-            emptyLabel={t('analytics.noData')}
-            rows={data.sections.filter((s) => s.reach).map((s) => ({
-              label: t(`analytics.sectionNames.${s.key}`),
-              value: s.reachPct,
-              display: `${s.reachPct}% · ${duration(s.avgMs)}`,
-            }))}
-          />
-        </section>
-        <section className="panel panel--stat">
-          <h2><AdminIcon name="circle-play" /><span>{t('analytics.videoPlays')}</span></h2>
-          <BarList
-            emptyLabel={t('analytics.noData')}
-            rows={data.videoPlays.map((r) => ({ label: r.name || t('analytics.removedItem', { id: r.key }), value: r.value }))}
-          />
-        </section>
-        <section className="panel panel--stat">
-          <h2><AdminIcon name="mouse-pointer-click" /><span>{t('analytics.socialClicks')}</span></h2>
-          <BarList
-            emptyLabel={t('analytics.noData')}
-            rows={data.outbound.map((r) => ({ label: PLATFORMS[r.key] || r.key, value: r.value }))}
-          />
-        </section>
-        <section className="panel panel--stat">
-          <h2><AdminIcon name="newspaper" /><span>{t('analytics.newsLinks')}</span></h2>
-          <BarList
-            emptyLabel={t('analytics.noData')}
-            rows={data.newsLinks.map((r) => ({ label: r.name || t('analytics.removedItem', { id: r.key }), value: r.value }))}
-          />
-        </section>
-        <section className="panel panel--stat">
-          <h2><AdminIcon name="images" /><span>{t('analytics.gallery')}</span></h2>
-          <p className="form-hint">{t('analytics.galleryHint')}</p>
-          <BarList
-            emptyLabel={t('analytics.noData')}
-            rows={data.gallery.map((r) => ({
-              label: r.name || t('analytics.removedItem', { id: r.key }),
-              value: r.opens,
-              display: t('analytics.opensCredits', { opens: fmt(r.opens), credits: fmt(r.creditClicks) }),
-            }))}
-          />
-        </section>
-      </div>
+      {activeTab === 'engagement' && (
+        <div role="tabpanel">
+          <div className="stat-grid">
+            <section className="panel panel--stat">
+              <h2><AdminIcon name="layers" /><span>{t('analytics.sections')}</span></h2>
+              <p className="form-hint">{t('analytics.sectionsHint')}</p>
+              <BarList
+                emptyLabel={t('analytics.noData')}
+                rows={data.sections.filter((s) => s.reach).map((s) => ({
+                  label: t(`analytics.sectionNames.${s.key}`),
+                  value: s.reachPct,
+                  display: `${s.reachPct}% · ${duration(s.avgMs)}`,
+                }))}
+              />
+            </section>
+            <section className="panel panel--stat">
+              <h2><AdminIcon name="circle-play" /><span>{t('analytics.videoPlays')}</span></h2>
+              <BarList
+                emptyLabel={t('analytics.noData')}
+                rows={data.videoPlays.map((r) => ({ label: r.name || t('analytics.removedItem', { id: r.key }), value: r.value }))}
+              />
+            </section>
+            <section className="panel panel--stat">
+              <h2><AdminIcon name="mouse-pointer-click" /><span>{t('analytics.socialClicks')}</span></h2>
+              <BarList
+                emptyLabel={t('analytics.noData')}
+                rows={data.outbound.map((r) => ({ label: PLATFORMS[r.key] || r.key, value: r.value }))}
+              />
+            </section>
+            <section className="panel panel--stat">
+              <h2><AdminIcon name="newspaper" /><span>{t('analytics.newsLinks')}</span></h2>
+              <BarList
+                emptyLabel={t('analytics.noData')}
+                rows={data.newsLinks.map((r) => ({ label: r.name || t('analytics.removedItem', { id: r.key }), value: r.value }))}
+              />
+            </section>
+            <section className="panel panel--stat">
+              <h2><AdminIcon name="images" /><span>{t('analytics.gallery')}</span></h2>
+              <p className="form-hint">{t('analytics.galleryHint')}</p>
+              <BarList
+                emptyLabel={t('analytics.noData')}
+                rows={data.gallery.map((r) => ({
+                  label: r.name || t('analytics.removedItem', { id: r.key }),
+                  value: r.opens,
+                  display: t('analytics.opensCredits', { opens: fmt(r.opens), credits: fmt(r.creditClicks) }),
+                }))}
+              />
+            </section>
+          </div>
+        </div>
+      )}
 
       <p className="paper privacy-note">
         <AdminIcon name="shield-check" />

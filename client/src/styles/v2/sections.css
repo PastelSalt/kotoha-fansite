@@ -2,6 +2,7 @@
 
 @layer sections {
   [data-accent='home'] { --accent: var(--accent-home); }
+  [data-accent='pulse'] { --accent: var(--accent-about); }
   [data-accent='about'] { --accent: var(--accent-about); }
   [data-accent='news'] { --accent: var(--accent-news); }
   [data-accent='disco'] { --accent: var(--accent-disco); }

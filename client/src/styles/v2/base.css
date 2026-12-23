@@ -30,6 +30,7 @@
   body:lang(ja), :where(p, li, dd, dt, figcaption):lang(ja) { line-height: var(--lh-ja); }
   /* Japanese headings break at natural phrase boundaries where supported */
   :is(h1, h2, h3, h4):lang(ja) { word-break: auto-phrase; }
+  :lang(ja) :is(h1, h2, h3, .sec-title__ja, .mini-title__ja, .note__title, .sleeve__title) { font-feature-settings: "palt" 1; }
 
   h1, h2, h3, h4 { margin: 0; line-height: var(--lh-tight); font-weight: 700; text-wrap: balance; }
   p { margin: 0; text-wrap: pretty; }

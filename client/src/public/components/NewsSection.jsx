@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react';
 import { useI18n } from '../../shared/i18n.jsx';
-import { isRecent, ytThumb } from '../lib/format.js';
+import { formatDate, isRecent, ytThumb } from '../lib/format.js';
 import { boing } from '../lib/fx.js';
 import { CloverSprite } from './CloverSprite.jsx';
 import { NewsNote } from './NewsNote.jsx';
@@ -15,6 +15,7 @@ export function NewsSection({ newsList, videosList }) {
   const videos = videosList.items;
   const activeVideo = videos.find((x) => x.youtubeId === selectedVideoId) || videos[0] || null;
   const activeId = activeVideo?.youtubeId || null;
+  const [leadNews, ...restNews] = newsList.items;
 
   const handleSelectVideo = (video) => {
     setSelectedVideoId(video.youtubeId);
@@ -45,78 +46,73 @@ export function NewsSection({ newsList, videosList }) {
           <span className="sec-title__line" aria-hidden="true" />
         </header>
 
-        <div className="news-comp">
-          <div
-            className="news-list"
-            id="news-list"
-            ref={newsList.containerRef}
-            tabIndex={0}
-            data-state={newsList.status}
-            aria-label={t('news.title')}
-          >
-            {newsList.status === 'error' && <StateNote kind="error" onRetry={newsList.load} />}
-            {newsList.status === 'ready' && !newsList.items.length && (
-              <StateNote kind="empty" textKey="news.empty" />
-            )}
-            {newsList.status === 'ready' && newsList.items.length > 0 && (
-              <>
-                {newsList.items.map((n, i) => (
-                  <NewsNote
-                    key={n.id}
-                    item={n}
-                    isNew={i === 0 && isRecent(n.postedOn)}
-                    tape={i % 3 === 1}
-                  />
-                ))}
-                <div className="list-sentinel" ref={newsList.sentinelRef} aria-hidden="true" style={{ height: '1px' }} />
-              </>
-            )}
-          </div>
+        <div className="cinema">
+          <div className="paper surface--hero cinema__stage reveal" ref={playerRef}>
+            <div className="cinema__stage-meta">
+              <p className="mini-title">
+                <CloverSprite symbol="cl-leaf" className="cl cl--gold" />
+                <span className="mini-title__en">LATEST WORKS</span>
+                <span className="mini-title__ja" lang="ja">最新作</span>
+              </p>
+              {activeVideo && activeVideo === videos[0] && (
+                <span className="label-chip">{t('video.latest')}</span>
+              )}
+            </div>
 
-          <div className="news-side">
-            <p className="mini-title reveal">
-              <CloverSprite symbol="cl-leaf" className="cl cl--gold" />
-              <span className="mini-title__en">LATEST WORKS</span>
-              <span className="mini-title__ja" lang="ja">最新作</span>
-            </p>
-            <div id="news-player" className="reveal" ref={playerRef} data-state={videosList.status}>
+            <div id="news-player" data-state={videosList.status}>
+              {videosList.status === 'loading' && (
+                <div className="skeleton skeleton--video" aria-hidden="true" />
+              )}
               {videosList.status === 'error' && <StateNote kind="error" onRetry={videosList.load} />}
               {videosList.status === 'ready' && (
                 activeVideo ? (
                   <VideoPolaroid
                     key={activeVideo.youtubeId}
                     video={activeVideo}
-                    label={activeVideo === videos[0] ? t('video.latest') : null}
-                    rot={-1.5}
+                    label={null}
+                    rot={0}
                   />
                 ) : (
                   <StateNote kind="empty" textKey="video.empty" />
                 )
               )}
             </div>
+          </div>
+
+          <aside className="paper cinema__playlist reveal" aria-label={t('video.list')}>
+            <p className="mini-title">
+              <CloverSprite symbol="cl-leaf" className="cl cl--pink" />
+              <span className="mini-title__en">{t('video.playlistTitle')}</span>
+            </p>
+
             <div
-              className="film reveal"
+              className="cinema__rail"
               id="video-list"
               ref={videosList.containerRef}
-              tabIndex={0}
               data-state={videosList.status}
               aria-label={t('video.list')}
             >
+              {videosList.status === 'loading' && (
+                [1, 2, 3].map((i) => (
+                  <div key={i} className="skeleton" style={{ height: '72px' }} aria-hidden="true" />
+                ))
+              )}
               {videosList.status === 'error' && <StateNote kind="error" onRetry={videosList.load} />}
               {videosList.status === 'ready' && !videos.length && (
                 <StateNote kind="empty" textKey="video.empty" />
               )}
-              {videosList.status === 'ready' && videos.length > 0 && (
-                <>
-                  {videos.map((v) => (
-                    <button
-                      key={v.id}
-                      className="film__frame"
-                      type="button"
-                      aria-current={String(v.youtubeId === activeId)}
-                      aria-label={v.title}
-                      onClick={() => handleSelectVideo(v)}
-                    >
+              {videosList.status === 'ready' && videos.length > 0 && videos.map((v) => {
+                const isActive = v.youtubeId === activeId;
+                return (
+                  <button
+                    key={v.id}
+                    className="cinema__item"
+                    type="button"
+                    aria-current={String(isActive)}
+                    aria-label={v.title}
+                    onClick={() => handleSelectVideo(v)}
+                  >
+                    <span className="cinema__thumb">
                       <img
                         src={ytThumb(v.youtubeId, 'mqdefault')}
                         alt=""
@@ -125,18 +121,87 @@ export function NewsSection({ newsList, videosList }) {
                         width={320}
                         height={180}
                       />
-                    </button>
-                  ))}
-                  <div
-                    className="list-sentinel"
-                    ref={videosList.sentinelRef}
-                    aria-hidden="true"
-                    style={{ flex: '0 0 1px', width: '1px' }}
-                  />
-                </>
-              )}
+                      {isActive && <span className="cinema__now">{t('video.nowPlaying')}</span>}
+                    </span>
+                    <span className="cinema__item-info">
+                      <span className="cinema__item-title">{v.title}</span>
+                      {v.publishedAt && (
+                        <time className="cinema__item-date" dateTime={v.publishedAt}>
+                          {formatDate(v.publishedAt)}
+                        </time>
+                      )}
+                    </span>
+                  </button>
+                );
+              })}
             </div>
-          </div>
+
+            {videosList.status === 'ready' && !videosList.done && (
+              <button
+                className="btn btn--ghost btn--sm"
+                type="button"
+                onClick={videosList.loadMore}
+              >
+                {t('common.loadMore')}
+              </button>
+            )}
+          </aside>
+        </div>
+
+        <div
+          className="news-editorial"
+          id="news-list"
+          ref={newsList.containerRef}
+          data-state={newsList.status}
+          aria-label={t('news.title')}
+        >
+          {newsList.status === 'loading' && (
+            <>
+              <div className="skeleton skeleton--note" aria-hidden="true" />
+              <div className="news-grid" aria-hidden="true">
+                <div className="skeleton skeleton--note" />
+                <div className="skeleton skeleton--note" />
+              </div>
+            </>
+          )}
+          {newsList.status === 'error' && <StateNote kind="error" onRetry={newsList.load} />}
+          {newsList.status === 'ready' && !newsList.items.length && (
+            <StateNote kind="empty" textKey="news.empty" />
+          )}
+          {newsList.status === 'ready' && leadNews && (
+            <>
+              <div className="news-lead">
+                <NewsNote
+                  item={leadNews}
+                  isNew={isRecent(leadNews.postedOn)}
+                  tape={false}
+                />
+              </div>
+              {restNews.length > 0 && (
+                <div className="news-grid">
+                  {restNews.map((n, i) => (
+                    <NewsNote
+                      key={n.id}
+                      item={n}
+                      isNew={false}
+                      tape={i % 2 === 1}
+                    />
+                  ))}
+                </div>
+              )}
+              {!newsList.done && (
+                <div className="news-more">
+                  <button
+                    className="btn btn--ghost"
+                    type="button"
+                    onClick={newsList.loadMore}
+                  >
+                    {t('common.loadMore')}
+                  </button>
+                </div>
+              )}
+            </>
+          )}
         </div>
       </div>
     </section>

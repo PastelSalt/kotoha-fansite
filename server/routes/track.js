@@ -1,10 +1,15 @@
 import express, { Router } from 'express';
+import { createHmac, randomBytes } from 'node:crypto';
 import { parseBeacon, insertEvents, rollupIfStale, visitorHash, environment, BOT_UA } from '../../lib/analytics.js';
 import { readJson, clientIp } from '../../lib/http.js';
 
 const WINDOW_MS = 5 * 60 * 1000;
 const MAX_EVENTS_PER_WINDOW = 200;
 const buckets = new Map();
+// The limit is per address only, since a sender can change its User-Agent at will. The key that hashes it is made
+// per instance and never stored.
+const LIMIT_KEY = randomBytes(32);
+const limitKey = (ip) => createHmac('sha256', LIMIT_KEY).update(ip).digest('hex');
 
 function overLimit(key, n) {
   const now = Date.now();
@@ -44,7 +49,7 @@ trackRouter.post(
       if (origin && new URL(origin).host !== host) return done(res);
 
       const ip = clientIp(req);
-      const vh = visitorHash(ip, ua);
+      const vh = await visitorHash(ip, ua);
       const rows = parseBeacon(await readBeacon(req), {
         ua,
         visitorHash: vh,
@@ -52,7 +57,7 @@ trackRouter.post(
         environment: environment(),
         ownHost: host.split(':')[0],
       });
-      if (!rows.length || overLimit(vh, rows.length)) return done(res);
+      if (!rows.length || overLimit(limitKey(ip), rows.length)) return done(res);
       await insertEvents(rows);
       await rollupIfStale().catch((err) => console.error('[track] rollup failed:', err));
       done(res);

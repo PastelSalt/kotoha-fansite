@@ -18,8 +18,8 @@
   @keyframes v2-pulse { 50% { transform: scale(1.35); opacity: 0.55; } }
   @keyframes v2-bob { 50% { transform: translateY(6px); } }
   @keyframes v2-drift { 50% { transform: translate(6px, -10px) rotate(8deg); } }
-  @keyframes v2-reveal-in { from { opacity: 0; transform: translateY(44px) scale(0.97); } }
-  @keyframes v2-reveal-out { to { opacity: 0.4; transform: translateY(-22px) scale(0.985); } }
+  @keyframes v2-reveal-in { from { opacity: 0.78; transform: translateY(18px) scale(0.99); } }
+  @keyframes v3-vinyl-spin { to { rotate: 1turn; } }
   @keyframes v2-pop-in { from { opacity: 0; transform: scale(0.72) rotate(-7deg); } 70% { opacity: 1; } }
   @keyframes v2-camera { from { transform: translateY(-4%) scale(1.1); } to { transform: translateY(4%) scale(1.1); } }
   @keyframes v2-deco { from { transform: translateY(60px); } to { transform: translateY(-60px); } }
@@ -43,7 +43,7 @@
   :root[data-motion='calm'] .backdrop__art.is-active { transition-delay: 0s; }
   :root[data-motion='calm'] .backdrop__art img { scale: 1.06; transition: none; }
 
-  /* Velocity lean: JS sets --lean (−2…2) on the .lean cards that are on screen while scrolling; settles back to 0 */
+  :root[data-motion='full'] :is(.sleeve:hover, .sleeve:focus-within) .sleeve__disc { animation: v3-vinyl-spin 3.2s linear infinite; }
   .lean { rotate: calc(var(--rest-rot, 0deg) + var(--lean, 0) * 1deg); }
   /* the polaroid animates its resting tilt on hover (a rotate transition), so its lean goes through transform:
      otherwise every scroll frame would restart that transition */
@@ -54,11 +54,11 @@
   /* ---------------------------------------------------------------- scroll-driven (native CSS, progressive enhancement) */
   @media (prefers-reduced-motion: no-preference) {
     @supports ((animation-timeline: view()) and (animation-range: entry)) {
-      /* content: rises in when entering (from below or above), gently eases back when leaving */
+      /* content: gentle rise without premature ghost-card fading */
       :root[data-motion='full'] .reveal {
-        animation: v2-reveal-in linear backwards, v2-reveal-out linear forwards;
+        animation: v2-reveal-in linear backwards;
         animation-timeline: view();
-        animation-range: entry 0% entry 90%, exit 10% exit 100%;
+        animation-range: entry 0% entry 45%;
       }
       /* sticker headings: pop + tilt settle as the section arrives */
       :root[data-motion='full'] .reveal-pop {

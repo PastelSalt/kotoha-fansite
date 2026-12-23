@@ -51,6 +51,7 @@
     --font: 'Fredoka', 'M PLUS Rounded 1c', system-ui, -apple-system, 'Segoe UI', sans-serif;
     --font-ja: 'M PLUS Rounded 1c', 'Fredoka', system-ui, sans-serif;
     --font-doodle: 'Yomogi', 'Fredoka', cursive;
+    --fs-micro: 13px;
     --fs-meta: clamp(13px, 0.78rem + 0.12vw, 14px);
     --fs-body: clamp(15px, 0.86rem + 0.28vw, 17px);
     --fs-lead: clamp(16px, 0.94rem + 0.4vw, 20px);
@@ -83,8 +84,10 @@
     /* ---- depth (shadows tinted towards the pink/green palette, never grey-black) */
     --shadow-paper: 0 1px 0 rgb(255 255 255 / 0.85) inset, 0 12px 26px -16px rgb(122 52 80 / 0.42), 0 2px 6px -2px rgb(122 52 80 / 0.16);
     --shadow-lift: 0 22px 42px -20px rgb(122 52 80 / 0.5), 0 6px 14px -6px rgb(122 52 80 / 0.24);
+    --shadow-stage: 0 28px 60px -22px rgb(122 52 80 / 0.45), 0 8px 20px -8px rgb(31 79 21 / 0.18);
     --shadow-modal: 0 34px 90px -24px rgb(58 24 44 / 0.6);
     --shadow-sticker: 0 3px 0 rgb(31 79 21 / 0.22), 0 10px 20px -10px rgb(31 79 21 / 0.55);
+    --paper-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .55 0 0 0 0 .35 0 0 0 0 .42 0 0 0 .045 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
 
     /* ---- motion (one internal tempo: 128 BPM → 1 beat = 469 ms) */
     --beat: 469ms;

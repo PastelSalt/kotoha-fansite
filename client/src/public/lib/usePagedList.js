@@ -57,7 +57,7 @@ export function usePagedList({ endpoint, limit = 20, axis = 'y', onItems }) {
   }, [fetchPage]);
 
   useEffect(() => {
-    if (status !== 'ready' || done) return undefined;
+    if (axis === 'page' || status !== 'ready' || done) return undefined;
     const sentinel = sentinelRef.current;
     const container = containerRef.current;
     if (!sentinel || !container) return undefined;
@@ -87,5 +87,5 @@ export function usePagedList({ endpoint, limit = 20, axis = 'y', onItems }) {
     };
   }, [status, done, axis, loadMore]);
 
-  return { items, status, done, containerRef, sentinelRef, load };
+  return { items, status, done, containerRef, sentinelRef, load, loadMore };
 }

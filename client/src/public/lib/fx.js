@@ -27,13 +27,31 @@ export function confettiBurst(originEl) {
   });
 }
 
-export function celebrateSpecialDays() {
+export function getJstSpecialDay() {
   const jst = new Date(Date.now() + 9 * 3600 * 1000);
   const md = `${jst.getUTCMonth() + 1}-${jst.getUTCDate()}`;
-  if (md === '6-10' || md === '7-8') {
+  if (md === '6-10') return 'birthday';
+  if (md === '7-8') return 'anniversary';
+  return null;
+}
+
+export function celebrateSpecialDays() {
+  if (getJstSpecialDay()) {
     confettiBurst();
     setTimeout(() => confettiBurst(), 700);
   }
+}
+
+export function goldenCloverReward() {
+  if (isCalm()) return;
+  confetti({
+    particleCount: 90,
+    spread: 100,
+    startVelocity: 42,
+    origin: { x: 0.5, y: 0.6 },
+    colors: ['#ffd166', '#63a23d', '#9bd86c', '#fe9fb9', '#ffffff'],
+    disableForReducedMotion: true,
+  });
 }
 
 export function boing(target) {

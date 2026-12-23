@@ -25,13 +25,22 @@
     "discography": "ディスコグラフィ",
     "gallery": "ギャラリー"
   },
+  "navShort": {
+    "home": "ホーム",
+    "about": "紹介",
+    "news": "新着",
+    "discography": "楽曲",
+    "gallery": "作品"
+  },
   "common": {
     "scrollMore": "スクロールしてね！",
     "menu": "メニュー",
     "close": "閉じる",
+    "loadMore": "もっと見る",
     "retry": "読み込めませんでした。タップしてもう一度試してね。",
     "artUnknown": "作者不明（ご本人様はご連絡ください）",
-    "opensNewTab": "（新しいタブで開きます）"
+    "opensNewTab": "（新しいタブで開きます）",
+    "copied": "コピーしました！"
   },
   "links": {
     "watch": "見る",
@@ -76,11 +85,21 @@
     "bubbleVideo": "見てね♡",
     "fanArtTitle": "ファンアート",
     "fanArtBy": "ピックアップ・{name}さん",
-    "seeGallery": "ギャラリーを見る ✿"
+    "seeGallery": "ギャラリーを見る ✿",
+    "spotlightVideo": "最新作",
+    "spotlightNews": "最新情報",
+    "tonight": "今夜配信",
+    "copyLocalTime": "現地時間をコピー",
+    "addCalendar": "予定に追加",
+    "liveChannels": "配信チャンネル",
+    "birthdayBanner": "🎂 6月10日 Kotohaさんお誕生日おめでとう！",
+    "anniversaryBanner": "🍀 7月8日 VTuberデビュー記念日おめでとう！"
   },
   "video": {
     "play": "動画を再生：{title}",
     "latest": "最新",
+    "nowPlaying": "再生中",
+    "playlistTitle": "次の動画",
     "empty": "動画はまだありません。また見に来てね！🍀",
     "list": "ほかの作品"
   },
@@ -138,7 +157,8 @@
     "title": "Kotohaのニュース",
     "empty": "ニュースはまだありません。また見に来てね！🍀",
     "heading": "NEWS",
-    "new": "NEW"
+    "new": "NEW",
+    "readMore": "ニュース一覧へ"
   },
   "discography": {
     "title": "ディスコグラフィ",
@@ -158,7 +178,15 @@
     "comingSoon": "もうすぐ公開",
     "inDays": "あと{n}日",
     "daysToGo": "日後",
-    "releaseOn": "リリース日・{date}"
+    "releaseOn": "リリース日・{date}",
+    "filterAll": "すべて",
+    "filterSingle": "シングル",
+    "filterAlbum": "アルバム / EP",
+    "filterTieIn": "タイアップ",
+    "filterOther": "カバー / ほか",
+    "quickPlay": "試聴する",
+    "hidePreview": "閉じる",
+    "earlierYear": "{year}年（{count}件）"
   },
   "gallery": {
     "by": "イラスト：{name}",
@@ -172,7 +200,8 @@
     "counter": "{n} / {total}",
     "heading": "GALLERY",
     "thanks": "絵師さん、ありがとう！♡",
-    "note": "すべてのイラストに作者名を表示し、元の投稿へのリンクを付けています。"
+    "note": "すべてのイラストに作者名を表示し、元の投稿へのリンクを付けています。",
+    "filterAllArtists": "すべての作者"
   },
   "footer": {
     "disclaimer": "このサイトは非公式・非営利のファンサイトです。Kotoha、ハコニワリリィ、HoneyWorks、AiceClassとは関係ありません。キャラクターおよびイラストの権利は、それぞれの権利者様・作者様に帰属します。",
@@ -187,7 +216,8 @@
     "madeByLabel": "制作",
     "seeMore": "ほかの作品を見る",
     "sisters": "姉妹サイト",
-    "madeBy": "Kyle Zoleta（Moeko Works）がファンとして制作"
+    "madeBy": "Kyle Zoleta（Moeko Works）がファンとして制作",
+    "cloverHunt": "四つ葉さがし：{n}/3"
   },
   "credits": {
     "model": "キャラクターデザイン・モデル",

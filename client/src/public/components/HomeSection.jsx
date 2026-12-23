@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
 import { useI18n } from '../../shared/i18n.jsx';
 import { SOCIALS } from '../data.js';
-import { cloudinaryUrl, daysUntil, formatDate, isRecent } from '../lib/format.js';
-import { nextStream, pad2 } from '../lib/countdown.js';
+import { isRecent } from '../lib/format.js';
+import { buildStreamIcs, isStreamDayJst, nextStream, pad2 } from '../lib/countdown.js';
+import { getJstSpecialDay } from '../lib/fx.js';
 import { startMarquee } from '../lib/marquee.js';
-import { CloverSprite } from './CloverSprite.jsx';
+import { CloverSprite, Icon } from './CloverSprite.jsx';
 import { NewsNote } from './NewsNote.jsx';
 import { SocialList } from './SocialList.jsx';
 import { StateNote } from './StateNote.jsx';
@@ -29,16 +30,11 @@ function computeCountdown(now = Date.now()) {
   };
 }
 
-export function HomeSection({
-  homeData,
-  homeStatus,
-  onRetryHome,
-  upcoming,
-  fanArtPick,
-  motionStarted,
-}) {
+export function HomeSection({ homeData, homeStatus, onRetryHome, motionStarted }) {
   const { t, lang } = useI18n();
   const [clock, setClock] = useState(() => computeCountdown());
+  const [spotlightTab, setSpotlightTab] = useState('video');
+  const [copiedTime, setCopiedTime] = useState(false);
   const marqueeRef = useRef(null);
   const prevDigitsRef = useRef(clock.digits);
   const [flipKeys, setFlipKeys] = useState([0, 0, 0, 0]);
@@ -60,25 +56,44 @@ export function HomeSection({
     return startMarquee(marqueeRef.current);
   }, [motionStarted]);
 
-  // Week strip (Monday-start Japan time)
-  const jstNow = new Date(Date.now() + 9 * 3600e3);
-  const dow = (jstNow.getUTCDay() + 6) % 7;
-  const monday = Date.UTC(jstNow.getUTCFullYear(), jstNow.getUTCMonth(), jstNow.getUTCDate() - dow);
-  const dayNames = t('home.days');
-  const daysList = Array.isArray(dayNames) ? dayNames : ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+  const specialDay = getJstSpecialDay();
+  const isTonight = !clock.live && isStreamDayJst();
 
-  const localTooltip = clock.start
-    ? t('home.streamLocal', {
-        time: new Intl.DateTimeFormat(lang, { weekday: 'short', hour: '2-digit', minute: '2-digit' }).format(new Date(clock.start)),
-      })
+  const localTimeStr = clock.start
+    ? new Intl.DateTimeFormat(lang, { weekday: 'short', hour: '2-digit', minute: '2-digit' }).format(new Date(clock.start))
     : '';
+  const localTooltip = localTimeStr ? t('home.streamLocal', { time: localTimeStr }) : '';
 
   const units = t('home.units');
   const srText = clock.live
     ? t('home.streamLive')
     : `${t('home.nextStream')}: ${clock.days} ${units?.d || 'd'}, ${clock.h} ${units?.h || 'h'}, ${clock.m} ${units?.m || 'm'}`;
 
-  const upcomingDays = upcoming ? daysUntil(upcoming.releasedOn) : 0;
+  const handleCopyLocalTime = async () => {
+    if (!localTimeStr) return;
+    try {
+      await navigator.clipboard.writeText(`${localTimeStr} (${t('home.streamSchedule')})`);
+      setCopiedTime(true);
+      setTimeout(() => setCopiedTime(false), 1600);
+    } catch { /* clipboard blocked */ }
+  };
+
+  const handleDownloadIcs = () => {
+    if (!clock.start) return;
+    const blob = new Blob([buildStreamIcs(clock.start)], { type: 'text/calendar;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'kotoha-stream.ics';
+    document.body.append(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  };
+
+  const latestNews = homeData?.news || [];
+  const leadHeadline = latestNews[0] || null;
+  const liveChannels = SOCIALS.filter((s) => s.id === 'twitcasting' || s.id === 'twitch');
 
   return (
     <section
@@ -93,14 +108,19 @@ export function HomeSection({
       <span className="bg-word bg-word--home" aria-hidden="true">KOTOHA</span>
 
       <div className="deco" aria-hidden="true">
-        <CloverSprite symbol="cl-leaf" className="cl deco-parallax float" style={{ '--d': 0, left: '44%', top: '16%', width: '38px', height: '38px' }} />
-        <CloverSprite symbol="cl-leaf" className="cl cl--pink float" style={{ '--d': 1.2, left: '60%', top: '74%', width: '30px', height: '30px' }} />
-        <CloverSprite symbol="cl-leaf" className="cl cl--gold float" style={{ '--d': 0.6, left: '64%', top: '22%', width: '24px', height: '24px' }} />
-        <CloverSprite symbol="spark" className="spark spark--gold twinkle" style={{ '--d': 0.2, left: '41%', top: '42%' }} />
-        <CloverSprite symbol="spark" className="spark spark--pink twinkle" style={{ '--d': 1, left: '66%', top: '50%', width: '24px', height: '24px' }} />
-        <CloverSprite symbol="spark" className="spark twinkle" style={{ '--d': 1.6, left: '52%', top: '88%' }} />
-        <CloverSprite symbol="heart" className="heart float" style={{ '--d': 0.9, left: '48%', top: '66%' }} />
+        <CloverSprite symbol="cl-leaf" className="cl deco-parallax float" style={{ '--d': 0, left: '44%', top: '16%', width: '36px', height: '36px' }} />
+        <CloverSprite symbol="cl-leaf" className="cl cl--pink float" style={{ '--d': 1.2, left: '58%', top: '68%', width: '28px', height: '28px' }} />
+        <CloverSprite symbol="cl-leaf" className="cl cl--gold float" style={{ '--d': 0.6, left: '62%', top: '20%', width: '24px', height: '24px' }} />
+        <CloverSprite symbol="spark" className="spark spark--gold twinkle" style={{ '--d': 0.2, left: '42%', top: '42%' }} />
+        <CloverSprite symbol="spark" className="spark spark--pink twinkle" style={{ '--d': 1, left: '63%', top: '48%', width: '22px', height: '22px' }} />
+        <CloverSprite symbol="heart" className="heart float" style={{ '--d': 0.9, left: '49%', top: '60%' }} />
       </div>
+
+      {specialDay && (
+        <p className="special-banner reveal-pop">
+          {t(specialDay === 'birthday' ? 'home.birthdayBanner' : 'home.anniversaryBanner')}
+        </p>
+      )}
 
       <div className="home-comp">
         <div className="home-comp__left">
@@ -109,27 +129,34 @@ export function HomeSection({
               className="home-brand__logo reveal-pop"
               src="/assets/img/logo-1000.webp"
               srcSet="/assets/img/logo-500.webp 500w, /assets/img/logo-1000.webp 1000w"
-              sizes="(min-width: 1100px) 460px, 90vw"
+              sizes="(min-width: 1100px) 390px, 85vw"
               alt="Kotoha"
               width={1000}
               height={288}
             />
-            <p className="home-brand__tag">
-              <span className="label-chip">
-                <CloverSprite symbol="cl-leaf" className="cl" />
-                HaKoniwalily
-              </span>
-              <span className="label-chip">{t('home.unitHoney')}</span>
-              <span className="label-chip">{t('home.unitVtuber')}</span>
+            <p className="home-brand__role">
+              <CloverSprite symbol="cl-leaf" className="cl" />
+              <span>{`HaKoniwalily · ${t('home.unitHoney')} · ${t('home.unitVtuber')}`}</span>
             </p>
           </div>
+
+          <div className="home-art-window" aria-hidden="true" />
+
           <SocialList items={SOCIALS} className="socials reveal" />
 
           <div className="home-stream reveal">
-            <article className={`paper ticket stitch${clock.live ? ' is-live' : ''}`} id="ticket" data-live={String(clock.live)}>
+            <article
+              className={`paper surface--hero ticket stitch${clock.live ? ' is-live' : ''}`}
+              id="ticket"
+              data-live={String(clock.live)}
+            >
               <div className="ticket__stub"><span>{t('home.nextStream')}</span></div>
               <div className="ticket__body">
-                <p className="ticket__label" id="stream-schedule" title={localTooltip}>{t('home.streamSchedule')}</p>
+                <div className="ticket__top-row">
+                  <p className="ticket__label" id="stream-schedule" title={localTooltip}>{t('home.streamSchedule')}</p>
+                  {isTonight && <span className="ticket__tonight">{t('home.tonight')}</span>}
+                </div>
+
                 <div className="flip" id="flip" aria-hidden="true">
                   <span className="flip__unit">
                     <span className={`flip__num${flipKeys[0] ? ' is-flipping' : ''}`} key={`d-${flipKeys[0]}`}>{clock.digits[0]}</span>
@@ -153,109 +180,138 @@ export function HomeSection({
                 </div>
                 <p className="visually-hidden" id="stream-sr" aria-live="off">{srText}</p>
                 <span className="ticket__live">{t('home.live')}</span>
+
+                {clock.live ? (
+                  <div className="ticket__live-links">
+                    {liveChannels.map((ch) => (
+                      <a key={ch.id} className="chip" href={ch.url} target="_blank" rel="noopener noreferrer">
+                        <span>{`${t('home.liveChannels')}: ${ch.label}`}</span>
+                        <Icon name="external" />
+                      </a>
+                    ))}
+                  </div>
+                ) : (
+                  <div className="stream-actions">
+                    {localTimeStr && (
+                      <button className="btn btn--ghost btn--sm" type="button" onClick={handleCopyLocalTime}>
+                        {copiedTime ? t('common.copied') : `${t('home.copyLocalTime')}: ${localTimeStr}`}
+                      </button>
+                    )}
+                    {clock.start && (
+                      <button className="chip chip--btn" type="button" onClick={handleDownloadIcs}>
+                        {t('home.addCalendar')}
+                      </button>
+                    )}
+                  </div>
+                )}
               </div>
             </article>
-
-            <ol className="week" id="week" aria-label={t('home.weekLabel')}>
-              {daysList.map((name, i) => {
-                const d = new Date(monday + i * 864e5);
-                const stream = i === 1 || i === 4;
-                const today = i === dow;
-                return (
-                  <li key={i} className={`week__day${stream ? ' is-stream' : ''}${today ? ' is-today' : ''}`}>
-                    <span>{name}</span>
-                    <span className="week__date">{String(d.getUTCDate())}</span>
-                    <span className="week__tag">
-                      {stream ? (today && clock.live ? t('home.live').replace(/[!！]$/, '') : '21:00') : ''}
-                    </span>
-                    {stream && <CloverSprite symbol="cl-leaf" className="cl" />}
-                  </li>
-                );
-              })}
-            </ol>
           </div>
-
-          <article className="paper soon soon--mini stitch reveal" id="home-soon" hidden={!upcoming}>
-            {upcoming && (
-              <>
-                <span className="tape tape--right" />
-                <span className="sticker sticker--sm sticker--pink soon__label">{t('discography.comingSoon')}</span>
-                <p className="soon__title">{upcoming.title}</p>
-                <p className="soon__count">
-                  {t('discography.inDays', { n: upcomingDays })} · {formatDate(upcoming.releasedOn)}
-                </p>
-              </>
-            )}
-          </article>
-
-          <article className="paper paper--grid fanart reveal" id="home-fanart" hidden={!fanArtPick}>
-            {fanArtPick && (
-              <>
-                <img
-                  src={cloudinaryUrl(fanArtPick.url, 240)}
-                  alt={t('gallery.alt', { name: fanArtPick.authorName })}
-                  width={96}
-                  height={96}
-                  loading="lazy"
-                />
-                <div>
-                  <p className="mini-title">
-                    <CloverSprite symbol="cl-leaf" className="cl cl--gold" />
-                    <span className="mini-title__en">{t('home.fanArtTitle')}</span>
-                  </p>
-                  <p className="ink-soft">{t('home.fanArtBy', { name: fanArtPick.authorName })}</p>
-                  <a className="chip" href="#gallery" data-nav-link="gallery">{t('home.seeGallery')}</a>
-                </div>
-              </>
-            )}
-          </article>
         </div>
 
-        <div className="home-comp__right">
-          <header className="mini-title reveal">
-            <CloverSprite symbol="cl-leaf" className="cl cl--pink" />
-            <span className="mini-title__en">LATEST NEWS</span>
-            <span className="mini-title__ja" lang="ja">最新情報</span>
-          </header>
-          <div className="home-notes" id="home-news" data-state={homeStatus}>
-            {homeStatus === 'error' && <StateNote kind="error" onRetry={onRetryHome} />}
-            {homeStatus === 'ready' && (
-              homeData?.news?.length ? (
-                homeData.news.map((n, i) => (
-                  <NewsNote key={n.id} item={n} isNew={i === 0 && isRecent(n.postedOn)} tape={i === 1} />
-                ))
-              ) : (
-                <StateNote kind="empty" textKey="news.empty" />
-              )
-            )}
+        <div className="home-comp__right spotlight">
+          <div className="spotlight__bar reveal">
+            <header className="mini-title">
+              <CloverSprite symbol="cl-leaf" className="cl cl--pink" />
+              <span className="mini-title__en">
+                {spotlightTab === 'video' ? t('home.spotlightVideo') : t('home.spotlightNews')}
+              </span>
+              <span className="mini-title__ja" lang="ja">
+                {spotlightTab === 'video' ? '最新作' : '最新情報'}
+              </span>
+            </header>
+            <div className="spotlight__tabs" role="tablist" aria-label="Home spotlight">
+              <button
+                type="button"
+                role="tab"
+                aria-selected={spotlightTab === 'video'}
+                onClick={() => setSpotlightTab('video')}
+              >
+                {t('home.spotlightVideo')}
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={spotlightTab === 'news'}
+                onClick={() => setSpotlightTab('news')}
+              >
+                {t('home.spotlightNews')}
+              </button>
+            </div>
           </div>
-          <div className="home-video reveal">
-            <span className="stamp stamp--pickup home-video__stamp">{t('home.pickUp')}</span>
-            <div id="home-video" data-state={homeStatus}>
+
+          {spotlightTab === 'video' ? (
+            <>
+              {leadHeadline && (
+                <button
+                  type="button"
+                  className="spotlight__headline-pill reveal"
+                  onClick={() => setSpotlightTab('news')}
+                >
+                  <b>{t('news.new')}</b>
+                  <span>{leadHeadline.headline}</span>
+                </button>
+              )}
+              <div className="home-video reveal">
+                <span className="stamp stamp--pickup home-video__stamp">{t('home.pickUp')}</span>
+                <div id="home-video" data-state={homeStatus}>
+                  {homeStatus === 'loading' && <div className="skeleton skeleton--video" aria-hidden="true" />}
+                  {homeStatus === 'error' && <StateNote kind="error" onRetry={onRetryHome} />}
+                  {homeStatus === 'ready' && (
+                    homeData?.video ? (
+                      <VideoPolaroid
+                        key={homeData.video.youtubeId}
+                        video={homeData.video}
+                        label={t('video.latest')}
+                        rot={1}
+                      />
+                    ) : (
+                      <StateNote kind="empty" textKey="video.empty" />
+                    )
+                  )}
+                </div>
+                <span className="bubble home-video__bubble">{t('home.bubbleVideo')}</span>
+              </div>
+              {/* Keep #home-news mountable/auditable in error state even on video tab */}
+              {homeStatus === 'error' && (
+                <div id="home-news" data-state="error" className="visually-hidden">
+                  <StateNote kind="error" onRetry={onRetryHome} />
+                </div>
+              )}
+            </>
+          ) : (
+            <div className="spotlight__news" id="home-news" data-state={homeStatus}>
+              {homeStatus === 'loading' && <div className="skeleton skeleton--note" aria-hidden="true" />}
               {homeStatus === 'error' && <StateNote kind="error" onRetry={onRetryHome} />}
               {homeStatus === 'ready' && (
-                homeData?.video ? (
-                  <VideoPolaroid key={homeData.video.youtubeId} video={homeData.video} label={t('video.latest')} rot={1.5} />
+                latestNews.length ? (
+                  <>
+                    {latestNews.map((n, i) => (
+                      <NewsNote
+                        key={n.id}
+                        item={n}
+                        isNew={i === 0 && isRecent(n.postedOn)}
+                        tape={i === 1}
+                      />
+                    ))}
+                    <a className="btn btn--ghost btn--sm spotlight__more" href="#news">
+                      {t('news.readMore')} →
+                    </a>
+                  </>
                 ) : (
-                  <StateNote kind="empty" textKey="video.empty" />
+                  <StateNote kind="empty" textKey="news.empty" />
                 )
               )}
             </div>
-            <span className="bubble home-video__bubble">{t('home.bubbleVideo')}</span>
-          </div>
+          )}
         </div>
       </div>
 
-      <div className="badge-round home-badge" aria-hidden="true">
-        <svg className="badge-round__text" viewBox="0 0 120 120">
-          <defs><path id="badge-path" d="M60 60 m -45 0 a 45 45 0 1 1 90 0 a 45 45 0 1 1 -90 0" /></defs>
-          <text><textPath href="#badge-path">KOTOHA ✿ FAN SITE ✿ ことは ✿ KOTORISU ✿</textPath></text>
-        </svg>
-        <CloverSprite symbol="cl-leaf" className="cl cl--pink" />
+      <div className="home-scroll-row">
+        <a className="scroll-cue bob" href="#pulse" aria-label={t('a11y.scrollNext')}>
+          <span>{t('common.scrollMore')}</span> ✿
+        </a>
       </div>
-      <a className="scroll-cue bob" href="#about" aria-label={t('a11y.scrollNext')}>
-        <span>{t('common.scrollMore')}</span> ✿
-      </a>
 
       <div className="marquee" id="marquee" aria-hidden="true" ref={marqueeRef}>
         <div className="marquee__track">

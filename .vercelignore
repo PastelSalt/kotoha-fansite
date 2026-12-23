@@ -5,6 +5,7 @@
 /docs
 /assets
 /scripts
+/tests
 /db
 /README.md
 /.env*
